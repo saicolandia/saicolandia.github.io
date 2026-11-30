@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Revista · Subjetividad/es</title>
+<style>
+  :root{
+    --bg-cream:#FAF3E0;
+    --bg-deep:#1A0F2E;
+    --bg-ink:#0E0B1F;
+    --accent-magenta:#FF3D7F;
+    --accent-gold:#FFD93D;
+    --accent-cyan:#3DDFFF;
+    --accent-coral:#FF6B4A;
+    --accent-violet:#A66BFF;
+    --ink:#1A1A1A;
+    --paper:#FFF8EC;
+    --serif:'Georgia','Times New Roman',serif;
+    --sans:-apple-system,BlinkMacSystemFont,'Segoe UI','Helvetica Neue',Arial,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+  html,body{
+    width:100%;height:100%;overflow:hidden;
+    background:#000;
+    font-family:var(--sans);
+    color:var(--ink);
+    -webkit-font-smoothing:antialiased;
+    touch-action:none;
+    overscroll-behavior:none;
+  }
+  /* ====== Magazine viewport ====== */
+  #magazine{
+    position:relative;
+    width:100vw;height:100vh;
+    overflow:hidden;
+    background:#000;
+  }
+  .pages{
+    position:relative;
+    width:100%;height:100%;
+  }
+  .page{
+    position:absolute;
+    top:0;left:0;
+    width:100%;height:100%;
+    overflow-y:auto;
+    overflow-x:hidden;
+    -webkit-overflow-scrolling:touch;
+    transition:transform .55s cubic-bezier(.7,0,.2,1), opacity .4s ease;
+    will-change:transform,opacity;
+    display:none;
+    padding:0;
+  }
+  .page.active{display:block;z-index:2;}
+  .page.prev{display:block;transform:translateX(-100%);z-index:1;opacity:.4;}
+  .page.next{display:block;transform:translateX(100%);z-index:1;opacity:.4;}
+  .page.swipe-left{transform:translateX(-30%);opacity:.3;}
+  .page.swipe-right{transform:translateX(30%);opacity:.3;}
+
+  /* ====== Inner layout helpers ====== */
+  .page-inner{
+    min-height:100%;
+    width:100%;
+    padding:36px 28px 110px;
+    display:flex;flex-direction:column;
+  }
+  .page-cover .page-inner{
+    padding:0;
+    justify-content:space-between;
+  }
+
+  /* ====== Typography ====== */
+  h1,h2,h3{font-family:var(--serif);line-height:1.05;}
+  .eyebrow{
+    font-family:var(--sans);
+    text-transform:uppercase;
+    letter-spacing:.22em;
+    font-weight:700;
+    font-size:13px;
+    opacity:.7;
+  }
+  .emoji-xl{font-size:96px;line-height:1;display:block;}
+  .emoji-lg{font-size:64px;line-height:1;display:inline-block;}
+  .emoji-md{font-size:44px;line-height:1;}
+  .emoji-sm{font-size:32px;line-height:1;}
+
+  /* ====== Cover ====== */
+  .cover{
+    background:radial-gradient(circle at 30% 20%, #3A1E5E 0%, #1A0F2E 60%, #0E0B1F 100%);
+    color:#fff;
+    min-height:100%;
+    display:flex;flex-direction:column;
+    padding:48px 32px 56px;
+    position:relative;
+    overflow:hidden;
+  }
+  .cover::before{
+    content:"";
+    position:absolute;inset:0;
+    background:
+      radial-gradient(circle at 80% 90%, rgba(255,61,127,.35), transparent 40%),
+      radial-gradient(circle at 10% 80%, rgba(61,223,255,.2), transparent 45%);
+    pointer-events:none;
+  }
+  .cover-top{
+    display:flex;justify-content:space-between;align-items:flex-start;
+    font-size:13px;letter-spacing:.18em;text-transform:uppercase;
+    color:var(--accent-gold);font-weight:700;
+    position:relative;z-index:2;
+  }
+  .cover-emoji{
+    font-size:140px;line-height:1;
+    margin:24px 0 0;
+    filter:drop-shadow(0 8px 30px rgba(255,61,127,.5));
+    position:relative;z-index:2;
+  }
+  .cover-title{
+    font-family:var(--serif);
+    font-size:54px;
+    font-weight:900;
+    line-height:1.0;
+    margin:18px 0 12px;
+    color:#fff;
+    position:relative;z-index:2;
+  }
+  .cover-title em{
+    color:var(--accent-gold);
+    font-style:normal;
+  }
+  .cover-sub{
+    font-size:22px;line-height:1.35;
+    color:#EFE3FF;
+    font-weight:400;
+    max-width:90%;
+    position:relative;z-index:2;
+  }
+  .cover-authors{
+    margin-top:auto;
+    display:flex;flex-wrap:wrap;gap:10px;
+    position:relative;z-index:2;
+  }
+  .chip{
+    display:inline-flex;align-items:center;
+    background:rgba(255,255,255,.08);
+    border:1px solid rgba(255,255,255,.18);
+    color:#fff;
+    padding:8px 14px;border-radius:30px;
+    font-size:14px;font-weight:600;
+    backdrop-filter:blur(8px);
+  }
+  .cover-foot{
+    margin-top:28px;
+    display:flex;justify-content:space-between;align-items:center;
+    color:rgba(255,255,255,.6);font-size:12px;
+    text-transform:uppercase;letter-spacing:.2em;
+    position:relative;z-index:2;
+  }
+
+  /* ====== Section page (default light) ====== */
+  .page-inner.light{background:var(--paper);color:var(--ink);}
+  .page-inner.dark{background:var(--bg-deep);color:#fff;}
+  .page-inner.cream{background:var(--bg-cream);color:var(--ink);}
+  .page-inner.dark h2,.page-inner.dark h3{color:#fff;}
+
+  .head-row{
+    display:flex;align-items:center;gap:16px;
+    margin-bottom:18px;
+  }
+  .head-row .emoji-xl{font-size:78px;}
+  .head-num{
+    font-family:var(--serif);
+    font-size:72px;font-weight:900;
+    color:var(--accent-magenta);
+    line-height:.8;
+  }
+  h2.section-title{
+    font-size:40px;font-weight:900;
+    margin:6px 0 4px;line-height:1.05;
+  }
+  .section-sub{
+    font-size:18px;color:#666;font-weight:500;
+    margin-bottom:22px;line-height:1.35;
+  }
+  .dark .section-sub{color:#C7B8E8;}
+
+  .lead{
+    font-family:var(--serif);
+    font-size:22px;line-height:1.4;
+    margin-bottom:20px;color:var(--ink);
+    font-weight:500;
+  }
+  .dark .lead{color:#FFF1D6;}
+
+  p.body{
+    font-size:19px;line-height:1.55;
+    margin-bottom:14px;color:#2A2A2A;
+  }
+  .dark p.body{color:#EAE3F5;}
+
+  .pull-quote{
+    font-family:var(--serif);
+    font-size:26px;line-height:1.25;
+    font-weight:700;
+    border-left:5px solid var(--accent-magenta);
+    padding:14px 0 14px 18px;
+    margin:18px 0;
+    color:var(--bg-deep);
+    background:linear-gradient(90deg, rgba(255,61,127,.08), transparent);
+  }
+  .dark .pull-quote{
+    color:var(--accent-gold);
+    border-left-color:var(--accent-gold);
+    background:linear-gradient(90deg, rgba(255,217,61,.1), transparent);
+  }
+
+  .concept-card{
+    background:#fff;
+    border:2px solid #1A0F2E;
+    border-radius:18px;
+    padding:18px 18px 16px;
+    margin:14px 0;
+    box-shadow:6px 6px 0 #1A0F2E;
+  }
+  .dark .concept-card{
+    background:rgba(255,255,255,.06);
+    border-color:var(--accent-gold);
+    box-shadow:6px 6px 0 rgba(255,217,61,.4);
+  }
+  .concept-card h3{
+    font-size:22px;font-weight:800;
+    margin-bottom:8px;color:var(--bg-deep);
+  }
+  .dark .concept-card h3{color:var(--accent-gold);}
+  .concept-card p{font-size:17px;line-height:1.5;color:#333;}
+  .dark .concept-card p{color:#E5DBF5;}
+
+  .vs-block{
+    display:grid;grid-template-columns:1fr 1fr;gap:12px;
+    margin:16px 0;
+  }
+  .vs-side{
+    border-radius:16px;padding:16px 14px;
+    border:2px solid var(--bg-deep);
+  }
+  .vs-a{background:#FFE3F0;}
+  .vs-b{background:#E3F4FF;}
+  .vs-side h4{
+    font-family:var(--serif);
+    font-size:18px;font-weight:800;
+    margin-bottom:6px;color:var(--bg-deep);
+  }
+  .vs-side p{font-size:15px;line-height:1.4;color:#333;}
+
+  .kv-list{list-style:none;margin:8px 0;}
+  .kv-list li{
+    display:flex;gap:12px;align-items:flex-start;
+    padding:10px 0;border-bottom:1px solid rgba(0,0,0,.1);
+    font-size:18px;line-height:1.45;
+  }
+  .dark .kv-list li{border-color:rgba(255,255,255,.12);color:#E5DBF5;}
+  .kv-list li .ico{font-size:28px;flex-shrink:0;line-height:1;}
+  .kv-list li b{font-weight:800;}
+
+  .tag-row{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0;}
+  .tag{
+    background:var(--bg-deep);color:#fff;
+    padding:6px 12px;border-radius:20px;
+    font-size:13px;font-weight:600;
+  }
+  .dark .tag{background:var(--accent-gold);color:var(--bg-deep);}
+
+  .closing{
+    background:linear-gradient(160deg,#1A0F2E 0%, #3A1E5E 100%);
+    color:#fff;text-align:center;
+    padding:48px 28px;
+    min-height:100%;
+    display:flex;flex-direction:column;justify-content:center;
+  }
+  .closing .big-emoji{font-size:120px;margin-bottom:20px;}
+  .closing h2{
+    font-size:42px;font-weight:900;
+    color:var(--accent-gold);
+    margin-bottom:14px;line-height:1.05;
+  }
+  .closing p{font-size:20px;line-height:1.5;color:#EFE3FF;margin-bottom:12px;}
+  .closing .sign{
+    margin-top:30px;font-size:12px;
+    letter-spacing:.2em;text-transform:uppercase;
+    color:rgba(255,255,255,.5);
+  }
+
+  /* ====== Nav UI ====== */
+  .nav-bar{
+    position:fixed;bottom:0;left:0;right:0;
+    height:72px;
+    display:flex;align-items:center;justify-content:space-between;
+    padding:0 20px env(safe-area-inset-bottom,10px);
+    background:rgba(14,11,31,.92);
+    backdrop-filter:blur(12px);
+    z-index:10;
+    border-top:1px solid rgba(255,255,255,.08);
+  }
+  .nav-btn{
+    width:48px;height:48px;border-radius:50%;
+    border:2px solid rgba(255,255,255,.3);
+    background:transparent;color:#fff;
+    font-size:22px;display:flex;align-items:center;justify-content:center;
+    cursor:pointer;flex-shrink:0;
+    transition:all .2s;
+  }
+  .nav-btn:active{background:var(--accent-magenta);border-color:var(--accent-magenta);}
+  .nav-btn:disabled{opacity:.25;cursor:not-allowed;}
+  .dots{
+    display:flex;gap:8px;align-items:center;
+  }
+  .dot{
+    width:8px;height:8px;border-radius:50%;
+    background:rgba(255,255,255,.25);
+    transition:all .3s;
+  }
+  .dot.active{
+    background:var(--accent-gold);
+    width:24px;border-radius:6px;
+  }
+  .page-num{
+    color:var(--accent-gold);
+    font-size:13px;font-weight:700;
+    letter-spacing:.12em;
+    min-width:46px;text-align:center;
+  }
+
+  /* swipe hint */
+  .hint{
+    position:fixed;top:18px;right:18px;
+    background:rgba(255,61,127,.95);
+    color:#fff;padding:8px 14px;border-radius:30px;
+    font-size:12px;font-weight:700;
+    letter-spacing:.1em;text-transform:uppercase;
+    z-index:20;
+    animation:hintPulse 2.4s ease-in-out infinite;
+  }
+  @keyframes hintPulse{
+    0%,100%{transform:scale(1);opacity:.95;}
+    50%{transform:scale(1.05);opacity:1;}
+  }
+  .hint.fade{animation:hintOut .6s forwards;}
+  @keyframes hintOut{to{opacity:0;transform:translateY(-10px);}}
+
+  /* big section divider emoji */
+  .section-emoji-block{
+    display:flex;justify-content:center;align-items:center;
+    font-size:120px;margin:10px 0 22px;
+    filter:drop-shadow(0 6px 20px rgba(0,0,0,.15));
+  }
+  .dark .section-emoji-block{filter:drop-shadow(0 6px 20px rgba(255,217,61,.3));}
+
+  /* small index for author */
+  .author-pill{
+    display:inline-flex;align-items:center;gap:8px;
+    background:var(--accent-magenta);color:#fff;
+    padding:7px 14px;border-radius:30px;
+    font-size:14px;font-weight:700;
+    margin-bottom:14px;
+  }
+  .dark .author-pill{background:var(--accent-gold);color:var(--bg-deep);}
+
+  .footnote{
+    margin-top:20px;
+    font-size:14px;color:#888;font-style:italic;
+    line-height:1.4;
+  }
+  .dark .footnote{color:#9C8FC4;}
+
+  /* magazine masthead (top of section pages) */
+  .masthead{
+    display:flex;justify-content:space-between;align-items:center;
+    font-size:11px;letter-spacing:.2em;text-transform:uppercase;
+    font-weight:700;color:#999;
+    padding-bottom:14px;
+    border-bottom:2px solid var(--bg-deep);
+    margin-bottom:18px;
+  }
+  .dark .masthead{color:var(--accent-gold);border-color:var(--accent-gold);}
+
+  /* amplitude divider */
+  .amp{
+    text-align:center;
+    font-family:var(--serif);
+    font-size:42px;color:var(--accent-magenta);
+    margin:6px 0;
+    letter-spacing:.3em;
+  }
+  .dark .amp{color:var(--accent-gold);}
+</style>
+</head>
+<body>
+<div id="magazine">
+  <div class="hint" id="hint">Desliza ›</div>
+  <div class="pages" id="pages">
+
+    <!-- ====== PAGE 1 · COVER ====== -->
+    <section class="page page-cover active" data-bg="dark">
+      <div class="cover">
+        <div class="cover-top">
+          <span>Revista · Edición 01</span>
+          <span>2026</span>
+        </div>
+        <div>
+          <div class="cover-emoji">🧠</div>
+          <h1 class="cover-title">Problemática de la <em>producción de subjetividad/es</em></h1>
+          <p class="cover-sub">Constitución psíquica <strong>vs.</strong> Subjetividad · Una cartografía para pensar el psiquismo sin psicologismo y la época sin sociologismo.</p>
+        </div>
+        <div>
+          <div class="cover-authors">
+            <span class="chip">⚗️ S. Bleichmar</span>
+            <span class="chip">🔗 Acuña &amp; Pintos</span>
+            <span class="chip">👥 R. Benevides</span>
+            <span class="chip">🌀 A.M. Fernández</span>
+          </div>
+          <div class="cover-foot">
+            <span>EJE 1 · Módulo</span>
+            <span>Desliza para leer ›</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====== PAGE 2 · INTRO ====== -->
+    <section class="page" data-bg="cream">
+      <div class="page-inner cream">
+        <div class="masthead">
+          <span>Subjetividad/es</span><span>01 · Apertura</span>
+        </div>
+        <div class="head-row">
+          <div class="emoji-xl">🧭</div>
+          <div>
+            <div class="eyebrow">Para empezar</div>
+            <div class="head-num">01</div>
+          </div>
+        </div>
+        <h2 class="section-title">¿Psiquismo o subjetividad?</h2>
+        <p class="section-sub">Dos conceptos que se tocan pero no se confunden.</p>
+
+        <p class="lead">Uno de los puntos que más se toma en este módulo es <strong>diferenciar psiquismo de subjetividad</strong> para no caer ni en el psicologismo (todo es infancia/Edipo) ni en el sociologismo (somos solo reflejo de la época).</p>
+
+        <div class="vs-block">
+          <div class="vs-side vs-a">
+            <h4>🧠 Constitución psíquica</h4>
+            <p>Variables estructurales que <b>trascienden</b> los modelos histórico-sociales: tópicas, pulsión, represión, defensa, inconsciente.</p>
+          </div>
+          <div class="vs-side vs-b">
+            <h4>🌍 Producción de subjetividad</h4>
+            <p>Construcción <b>social, histórica, ideológica y política</b> del sujeto en un tiempo y un espacio dados.</p>
+          </div>
+        </div>
+
+        <div class="pull-quote">No todo es Edipo. No todo es época. Hay que cortar limpio entre lo permanente y lo histórico.</div>
+
+        <ul class="kv-list">
+          <li><span class="ico">🚫</span><span><b>Psicologismo:</b> reducirlo todo a la infancia y al complejo de Edipo.</span></li>
+          <li><span class="ico">🏭</span><span><b>Sociologismo:</b> pensar al sujeto como mero reflejo de su tiempo.</span></li>
+          <li><span class="ico">⚖️</span><span><b>La apuesta:</b> articular ambas dimensiones sin reducirlas la una a la otra.</span></li>
+        </ul>
+
+        <p class="footnote">Autores de referencia: Acuña y Pintos (2007) · Silvia Bleichmar (1999) · Regina Benevides (2002) · A.M. Fernández (2007)</p>
+      </div>
+    </section>
+
+    <!-- ====== PAGE 3 · BLEICHMAR ====== -->
+    <section class="page" data-bg="light">
+      <div class="page-inner light">
+        <div class="masthead">
+          <span>Subjetividad/es</span><span>02 · Autora</span>
+        </div>
+        <div class="author-pill">⚗️ Silvia Bleichmar · 1999</div>
+        <div class="head-row">
+          <div class="emoji-xl">⚗️</div>
+          <div>
+            <div class="eyebrow">Capítulo 1</div>
+            <div class="head-num">02</div>
+          </div>
+        </div>
+        <h2 class="section-title">Entre la producción de subjetividad y la constitución del psiquismo</h2>
+        <p class="section-sub">Una distinción para no convertir al psicoanálisis en alquimia.</p>
+
+        <div class="concept-card">
+          <h3>🔮 La metáfora inicial: la alquimia</h3>
+          <p>El psicoanálisis corre el riesgo de extinguirse como la alquimia si no separa sus <b>núcleos científicos verdaderos</b> de las fantasías históricas o los dogmas herméticos. Ejemplo: repetir a Lacan como un jeroglífico.</p>
+        </div>
+
+        <div class="amp">· · ·</div>
+
+        <div class="concept-card">
+          <h3>🧠 Constitución del psiquismo</h3>
+          <p>Variables permanentes/estructurales que trascienden los modelos histórico-sociales: tópicas, pulsión, represión, defensa, inconsciente.</p>
+          <p style="margin-top:8px"><b>¿Qué es lo verdaderamente universal del Edipo?</b> La asimetría inevitable adulto–niño (fetalización biológica y prematuración psíquica) y la pautación cultural que prohíbe apropiarse del cuerpo del niño como objeto de goce.</p>
+        </div>
+
+        <div class="concept-card">
+          <h3>🌍 Producción de subjetividad</h3>
+          <p>Construcción social, histórica, ideológica y política del sujeto en un tiempo y espacio dados: ideales, roles de género, formas de crianza y familia.</p>
+        </div>
+
+        <div class="pull-quote">El "estallido de la contigüidad biológica" falsifica la lectura literal y patriarcal de la novela edípica.</div>
+
+        <ul class="kv-list">
+          <li><span class="ico">🧬</span><span><b>Por qué hay que separarlos hoy:</b> fertilización in vitro, donación de óvulos/esperma, parejas del mismo sexo.</span></li>
+          <li><span class="ico">⚠️</span><span><b>El error analítico:</b> tomar fantasías históricas (envidia del pene, "pequeño perverso polimorfo" intacto) y elevarlas a leyes universales.</span></li>
+          <li><span class="ico">🛡️</span><span><b>Postura ética:</b> rechaza los discursos apocalípticos. Memoria y preconsciente se expanden o contraen según el interjuego entre constitución psíquica y condiciones sociales.</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ====== PAGE 4 · ACUÑA & PINTOS ====== -->
+    <section class="page" data-bg="light">
+      <div class="page-inner light">
+        <div class="masthead">
+          <span>Subjetividad/es</span><span>03 · Autores</span>
+        </div>
+        <div class="author-pill">🔗 Acuña &amp; Pintos · 2007</div>
+        <div class="head-row">
+          <div class="emoji-xl">🔗</div>
+          <div>
+            <div class="eyebrow">Capítulo 2</div>
+            <div class="head-num">03</div>
+          </div>
+        </div>
+        <h2 class="section-title">Pensando el proceso de subjetivación</h2>
+        <p class="section-sub">El psiquismo se funda en la relación con un otro fundante.</p>
+
+        <p class="lead">El psiquismo se funda en la relación con un <strong>otro fundante</strong> que a su vez es portador de una subjetividad de época.</p>
+
+        <div class="concept-card">
+          <h3>🎭 Articulación clave: la identificación</h3>
+          <p>El mecanismo de identificación es <b>invariante</b> en el psiquismo. Pero los contenidos con los que uno se identifica —qué es ser varón, mujer, exitoso, lo prohibido y lo permitido— son <b>socio-históricos</b>.</p>
+        </div>
+
+        <div class="amp">· · ·</div>
+
+        <div class="concept-card">
+          <h3>🏛️ Instituciones, organizaciones y grupos</h3>
+          <p style="margin-bottom:10px">Kaës, Aulagnier, Pintos: la <b>institución precede al sujeto</b> y lo introduce en el orden simbólico mediante la pertenencia.</p>
+          <div class="tag-row">
+            <span class="tag">Kaës</span>
+            <span class="tag">Aulagnier</span>
+            <span class="tag">Pintos</span>
+          </div>
+        </div>
+
+        <div class="concept-card">
+          <h3>📜 Contrato narcisista (Piera Aulagnier)</h3>
+          <p>Cada recién llegado recibe un <b>lugar e investidura narcisista</b> del conjunto a cambio de asegurar la continuidad de la cadena generacional y su discurso fundador.</p>
+        </div>
+
+        <div class="concept-card">
+          <h3>🔋 Doble función psíquica (Kaës)</h3>
+          <p>La organización cumple una doble función: de <b>estructuración</b> y de <b>receptáculo de lo indiferenciado</b>.</p>
+        </div>
+
+        <div class="pull-quote">El psiquismo no se constituye en solitario: nace en el vínculo con un otro que ya está atravesado por su tiempo.</div>
+      </div>
+    </section>
+
+    <!-- ====== PAGE 5 · BENEVIDES ====== -->
+    <section class="page" data-bg="dark">
+      <div class="page-inner dark">
+        <div class="masthead">
+          <span>Subjetividad/es</span><span>04 · Autora</span>
+        </div>
+        <div class="author-pill">👥 Regina Benevides · 2002</div>
+        <div class="head-row">
+          <div class="emoji-xl">👥</div>
+          <div>
+            <div class="eyebrow" style="color:var(--accent-gold)">Capítulo 3</div>
+            <div class="head-num" style="color:var(--accent-gold)">04</div>
+          </div>
+        </div>
+        <h2 class="section-title">Clínica grupal</h2>
+        <p class="section-sub" style="color:#C7B8E8">Grupo-espacio vs. Grupo-tiempo</p>
+
+        <div class="vs-block">
+          <div class="vs-side" style="background:rgba(255,61,127,.18);border-color:var(--accent-magenta)">
+            <h4 style="color:var(--accent-magenta)">📍 Grupo-espacio</h4>
+            <p style="color:#F5E6FF">Individualización / totalización. Intermediario entre el <b>Individuo (UNO)</b> y la <b>Sociedad (TODO)</b>.</p>
+          </div>
+          <div class="vs-side" style="background:rgba(61,223,255,.14);border-color:var(--accent-cyan)">
+            <h4 style="color:var(--accent-cyan)">⏳ Grupo-tiempo</h4>
+            <p style="color:#E6F9FF">Multiplicidad / producción. <b>Devenir</b> con agenciamientos colectivos de enunciación.</p>
+          </div>
+        </div>
+
+        <div class="concept-card">
+          <h3>📍 Grupo-espacio</h3>
+          <p>Definido por <b>estructura en equilibrio</b>, tiempo cronológico espacializado y el <b>modo-individuo</b> de subjetivación. Ligado al Estado moderno y al <b>poder pastoral</b>: individualizante y totalizador a la vez.</p>
+        </div>
+
+        <div class="concept-card">
+          <h3>⏳ Grupo-tiempo</h3>
+          <p>Deshace la sinonimia <b>individuo = subjetividad</b>. La subjetividad es un <b>proceso en devenir</b> que implica agenciamientos colectivos de enunciación (Guattari).</p>
+          <p style="margin-top:10px">El grupo es un <b>dispositivo-máquina</b>: tiempo irreversible de intensidades, cortes y bifurcaciones —no de equilibrio estructural— que acciona <b>rupturas</b> en el modo de producción capitalista de subjetividades.</p>
+        </div>
+
+        <div class="pull-quote">El grupo no es solo estructura: es máquina que produce rupturas en la producción capitalista de subjetividades.</div>
+      </div>
+    </section>
+
+    <!-- ====== PAGE 6 · FERNÁNDEZ — AMALGAMA ====== -->
+    <section class="page" data-bg="light">
+      <div class="page-inner light">
+        <div class="masthead">
+          <span>Subjetividad/es</span><span>05 · Autora</span>
+        </div>
+        <div class="author-pill">🌀 A.M. Fernández · 2007</div>
+        <div class="head-row">
+          <div class="emoji-xl">🌀</div>
+          <div>
+            <div class="eyebrow">Capítulo 4 · Parte I</div>
+            <div class="head-num">05</div>
+          </div>
+        </div>
+        <h2 class="section-title">Topes de la amalgama moderna</h2>
+        <p class="section-sub">Cuerpos y deseo-potencia · "Las lógicas colectivas"</p>
+
+        <div class="concept-card">
+          <h3>🔗 La tríada inseparable</h3>
+          <p>La modernidad naturalizó una tríada: <b>Sujeto – Objeto – Representación</b>.</p>
+          <p style="margin-top:8px">Pliegue empírico-trascendental de Foucault. Heidegger: "concebir al mundo como imagen", donde el Hombre es medida de todo.</p>
+        </div>
+
+        <div class="pull-quote">La diferencia se piensa como negativo de lo idéntico: el "otro" —mujer, etnia, disidencia— queda desigualado como inferior, peligroso o enfermo.</div>
+
+        <h3 style="font-size:24px;margin:18px 0 10px;color:var(--bg-deep)">🚀 Superar la amalgama</h3>
+
+        <ul class="kv-list">
+          <li><span class="ico">🎯</span><span><b>En acto:</b> pensar la producción de subjetividad en campo de inmanencia, no como un subjectum sustancial trascendente.</span></li>
+          <li><span class="ico">🤝</span><span><b>El "entre":</b> los cuerpos en acción, no el sujeto aislado.</span></li>
+          <li><span class="ico">🌈</span><span><b>Multiplicidad:</b> pasar de la diferencia como alteridad desigualada a la diferencia de diferencias (Deleuze, Lucrecio).</span></li>
+        </ul>
+
+        <div class="concept-card">
+          <h3>🏛️ Lo colectivo como subjectum (Lacan)</h3>
+          <p>Lo colectivo crea <b>condiciones de subjetivación</b> e incluso de amparo vital.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====== PAGE 7 · FERNÁNDEZ — CUERPOS & DESEO ====== -->
+    <section class="page" data-bg="light">
+      <div class="page-inner light">
+        <div class="masthead">
+          <span>Subjetividad/es</span><span>05 · Autora · Parte II</span>
+        </div>
+        <div class="author-pill" style="background:var(--accent-violet)">🌀 A.M. Fernández · 2007</div>
+        <div class="head-row">
+          <div class="emoji-xl">💪</div>
+          <div>
+            <div class="eyebrow">Capítulo 4 · Parte II</div>
+            <div class="head-num" style="color:var(--accent-violet)">06</div>
+          </div>
+        </div>
+        <h2 class="section-title">Cuerpos y deseo-potencia</h2>
+        <p class="section-sub">Ejemplos, cuerpos y dos ontologías del deseo.</p>
+
+        <div class="concept-card">
+          <h3>🇦🇷 Lo colectivo como amparo vital</h3>
+          <p>Ejemplos de Fernández:</p>
+          <ul class="kv-list" style="margin-top:8px">
+            <li><span class="ico">📞</span><span>Caída de llamados al centro de atención al suicida los <b>19 y 20 de diciembre de 2001</b>.</span></li>
+            <li><span class="ico">🏘️</span><span>La señora que va a la asamblea barrial por miedo tras los asesinatos del <b>Puente Avellaneda</b>.</span></li>
+            <li><span class="ico">🔥</span><span>Contracara: la tragedia de <b>Cromañón</b> y las políticas de vulnerabilización.</span></li>
+          </ul>
+        </div>
+
+        <div class="concept-card">
+          <h3>🫀 Pensar los cuerpos</h3>
+          <p>Romper oposiciones binarias (cuerpo/discurso, pulsión/representación). Los cuerpos llevan <b>marcas deseantes y sociales</b> (habitus de Bourdieu).</p>
+          <p style="margin-top:8px">Hoy vemos cuerpos que escapan a la metáfora neurótica clásica: <b>anorexias, adicciones, cuerpos trans/neosexualidades, cuerpos saturados o expulsados por la crisis</b>.</p>
+        </div>
+
+        <div class="amp">· · ·</div>
+
+        <div class="vs-block">
+          <div class="vs-side vs-a">
+            <h4>🕳️ Deseo-carencia</h4>
+            <p>Platonismo (copia fallada), cristianismo (culpa) y psicoanálisis clásico (castración/falta).</p>
+          </div>
+          <div class="vs-side vs-b" style="background:#E8FFE3;border-color:#2E7D32">
+            <h4 style="color:#2E7D32">⚡ Deseo-potencia</h4>
+            <p>Spinoza, Nietzsche, Deleuze: fuerza de acción e invención.</p>
+          </div>
+        </div>
+
+        <div class="pull-quote">En asambleas y fábricas recuperadas aparecen las pasiones alegres de la acción directa y la autogestión, rompiendo la estrategia biopolítica capitalista de producción de soledades.</div>
+      </div>
+    </section>
+
+    <!-- ====== PAGE 8 · SÍNTESIS / CIERRE ====== -->
+    <section class="page" data-bg="dark">
+      <div class="closing">
+        <div class="big-emoji">✦</div>
+        <h2>Una cartografía abierta</h2>
+        <p style="font-size:22px;color:var(--accent-gold);font-family:var(--serif);font-weight:700;margin-bottom:20px">Cortar entre lo permanente y lo histórico, sin psicologismo ni sociologismo.</p>
+        <p>🧠 <b>Psiquismo:</b> lo estructural, lo que se funda en el vínculo con un otro.</p>
+        <p>🌍 <b>Subjetividad:</b> lo que se produce en cada tiempo, en cada institución, en cada colectivo.</p>
+        <p>⚡ <b>Deseo-potencia:</b> lo que inventa, lo que rompe la producción de soledades.</p>
+        <div style="margin-top:28px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center">
+          <span class="chip">⚗️ Bleichmar</span>
+          <span class="chip">🔗 Acuña &amp; Pintos</span>
+          <span class="chip">👥 Benevides</span>
+          <span class="chip">🌀 A.M. Fernández</span>
+        </div>
+        <div class="sign">EJE 1 · Fin del módulo</div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- ====== Navigation bar ====== -->
+  <div class="nav-bar">
+    <button class="nav-btn" id="prevBtn" aria-label="Anterior">‹</button>
+    <div class="dots" id="dots"></div>
+    <span class="page-num" id="pageNum">01/08</span>
+    <button class="nav-btn" id="nextBtn" aria-label="Siguiente">›</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  const pages = Array.from(document.querySelectorAll('.page'));
+  const dotsBox = document.getElementById('dots');
+  const pageNum = document.getElementById('pageNum');
+  const prevBtn = document.getElementById('prevBtn');
+  const nextBtn = document.getElementById('nextBtn');
+  const hint = document.getElementById('hint');
+  let current = 0;
+  const total = pages.length;
+
+  // dots
+  pages.forEach((_,i)=>{
+    const d = document.createElement('div');
+    d.className = 'dot' + (i===0?' active':'');
+    d.addEventListener('click',()=>goTo(i));
+    dotsBox.appendChild(d);
+  });
+  const dots = Array.from(dotsBox.children);
+
+  function update(){
+    pages.forEach((p,i)=>{
+      p.classList.remove('active','prev','next','swipe-left','swipe-right');
+      if(i===current) p.classList.add('active');
+      else if(i<current) p.classList.add('prev');
+      else p.classList.add('next');
+      // scroll top on activation
+      if(i===current) p.scrollTop = 0;
+    });
+    dots.forEach((d,i)=>d.classList.toggle('active', i===current));
+    pageNum.textContent = String(current+1).padStart(2,'0') + '/' + String(total).padStart(2,'0');
+    prevBtn.disabled = current===0;
+    nextBtn.disabled = current===total-1;
+  }
+
+  function goTo(i){
+    i = Math.max(0, Math.min(total-1, i));
+    if(i===current) return;
+    current = i;
+    update();
+    dismissHint();
+  }
+  function next(){ goTo(current+1); }
+  function prev(){ goTo(current-1); }
+
+  prevBtn.addEventListener('click', prev);
+  nextBtn.addEventListener('click', next);
+
+  // keyboard
+  document.addEventListener('keydown',(e)=>{
+    if(e.key==='ArrowRight') next();
+    if(e.key==='ArrowLeft') prev();
+  });
+
+  // touch swipe
+  let startX=0, startY=0, dx=0, dy=0, dragging=false;
+  const active = ()=>pages[current];
+
+  pages.forEach(p=>{
+    p.addEventListener('touchstart',(e)=>{
+      // ignore if scrolling vertically inside the page
+      startX = e.touches[0].clientX;
+      startY = e.touches[0].clientY;
+      dx=0; dy=0; dragging=true;
+    },{passive:true});
+
+    p.addEventListener('touchmove',(e)=>{
+      if(!dragging) return;
+      dx = e.touches[0].clientX - startX;
+      dy = e.touches[0].clientY - startY;
+      // if vertical scroll dominates, don't swipe
+      if(Math.abs(dy) > Math.abs(dx)*1.3) return;
+      const a = active();
+      if(dx<0 && current<total-1){
+        a.classList.add('swipe-left');
+        const n = pages[current+1];
+        n.classList.remove('prev','next');
+        n.style.transform = 'translateX('+(100+dx*0.5)+'%)';
+        n.style.opacity = String(1+dx/400);
+      } else if(dx>0 && current>0){
+        a.classList.add('swipe-right');
+        const pv = pages[current-1];
+        pv.classList.remove('prev','next');
+        pv.style.transform = 'translateX('+(-100+dx*0.5)+'%)';
+        pv.style.opacity = String(1-dx/400);
+      }
+    },{passive:true});
+
+    p.addEventListener('touchend',(e)=>{
+      if(!dragging) return;
+      dragging=false;
+      const a = active();
+      const threshold = window.innerWidth*0.18;
+      // reset neighbors
+      pages.forEach((pp,i)=>{
+        if(i!==current){ pp.style.transform=''; pp.style.opacity=''; }
+      });
+      a.classList.remove('swipe-left','swipe-right');
+      if(Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > threshold){
+        if(dx<0 && current<total-1) next();
+        else if(dx>0 && current>0) prev();
+      }
+      dx=dy=0;
+    },{passive:true});
+  });
+
+  // mouse drag (desktop)
+  let mDown=false, mStartX=0, mDx=0;
+  document.addEventListener('mousedown',(e)=>{
+    if(e.target.closest('.nav-bar')) return;
+    mDown=true; mStartX=e.clientX; mDx=0;
+  });
+  document.addEventListener('mousemove',(e)=>{
+    if(!mDown) return;
+    mDx = e.clientX - mStartX;
+  });
+  document.addEventListener('mouseup',()=>{
+    if(!mDown) return;
+    mDown=false;
+    const threshold = window.innerWidth*0.15;
+    if(mDx < -threshold) next();
+    else if(mDx > threshold) prev();
+    mDx=0;
+  });
+
+  function dismissHint(){
+    if(hint && !hint.classList.contains('fade')){
+      hint.classList.add('fade');
+      setTimeout(()=>{ if(hint) hint.style.display='none'; }, 700);
+    }
+  }
+  // auto-dismiss hint after a few seconds
+  setTimeout(dismissHint, 4000);
+
+  update();
+})();
+</script>
+</body>
+</html>
