@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Lo Grupal · Campo de Problemas</title>
+<style>
+  :root{
+    --bg:#FAF8F4;
+    --ink:#1A1A1A;
+    --muted:#6B6B6B;
+    --line:#E6E2D8;
+    --accent:#B8542A;
+    --accent-soft:#F4E8DF;
+    --card:#FFFFFF;
+    --shadow:0 1px 2px rgba(0,0,0,.04), 0 8px 24px rgba(0,0,0,.04);
+    --serif: 'Georgia','Times New Roman',serif;
+    --sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:var(--sans);
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+    font-feature-settings:"kern","liga";
+  }
+
+  /* ---------- NAV ---------- */
+  nav.top{
+    position:sticky;top:0;z-index:50;
+    background:rgba(250,248,244,.85);
+    backdrop-filter:saturate(180%) blur(12px);
+    border-bottom:1px solid var(--line);
+  }
+  .nav-inner{
+    max-width:1100px;margin:0 auto;
+    padding:14px 28px;
+    display:flex;align-items:center;justify-content:space-between;
+    gap:16px;
+  }
+  .brand{
+    font-family:var(--serif);
+    font-size:18px;font-weight:400;letter-spacing:.2px;
+    display:flex;align-items:center;gap:10px;
+  }
+  .brand .dot{
+    width:8px;height:8px;border-radius:50%;
+    background:var(--accent);
+    display:inline-block;
+  }
+  .nav-links{display:flex;gap:6px;flex-wrap:wrap;}
+  .nav-links a{
+    color:var(--muted);text-decoration:none;
+    font-size:13px;letter-spacing:.3px;
+    padding:6px 10px;border-radius:6px;
+    transition:all .2s ease;
+  }
+  .nav-links a:hover{color:var(--ink);background:var(--accent-soft);}
+
+  /* ---------- HERO ---------- */
+  header.hero{
+    max-width:1100px;margin:0 auto;
+    padding:120px 28px 80px;
+    display:grid;grid-template-columns:1fr;gap:32px;
+  }
+  .hero .eyebrow{
+    font-size:12px;letter-spacing:3px;text-transform:uppercase;
+    color:var(--accent);font-weight:600;
+    display:flex;align-items:center;gap:12px;
+  }
+  .hero .eyebrow::before{
+    content:"";width:32px;height:1px;background:var(--accent);
+  }
+  .hero h1{
+    font-family:var(--serif);
+    font-weight:400;
+    font-size:clamp(40px,7vw,84px);
+    line-height:1.04;letter-spacing:-1px;
+    color:var(--ink);
+  }
+  .hero h1 em{
+    font-style:italic;color:var(--accent);
+  }
+  .hero p.lede{
+    font-size:19px;line-height:1.6;
+    max-width:640px;color:var(--muted);
+    margin-top:8px;
+  }
+  .hero .emoji-row{
+    display:flex;gap:18px;font-size:54px;
+    margin-top:12px;
+    opacity:.95;
+  }
+
+  /* ---------- SECTION ---------- */
+  section{padding:80px 28px;max-width:1100px;margin:0 auto;}
+  .sec-head{
+    display:flex;align-items:baseline;gap:18px;
+    margin-bottom:48px;
+    border-bottom:1px solid var(--line);
+    padding-bottom:22px;
+  }
+  .sec-head .num{
+    font-family:var(--serif);
+    font-size:14px;color:var(--accent);
+    letter-spacing:2px;
+  }
+  .sec-head h2{
+    font-family:var(--serif);
+    font-weight:400;font-size:clamp(28px,4vw,42px);
+    letter-spacing:-.5px;flex:1;
+  }
+  .sec-head .emoji{font-size:40px;}
+
+  /* ---------- TABS (3 momentos) ---------- */
+  .tabs{
+    display:flex;gap:6px;
+    background:var(--card);
+    padding:6px;border-radius:14px;
+    border:1px solid var(--line);
+    margin-bottom:32px;
+    box-shadow:var(--shadow);
+    overflow-x:auto;
+  }
+  .tab{
+    flex:1;min-width:0;
+    padding:18px 14px;
+    border:none;background:transparent;cursor:pointer;
+    border-radius:10px;
+    text-align:left;
+    transition:all .25s ease;
+    font-family:var(--sans);
+    color:var(--muted);
+  }
+  .tab:hover{background:var(--accent-soft);}
+  .tab.active{
+    background:var(--ink);color:#FAF8F4;
+  }
+  .tab .t-emoji{font-size:30px;display:block;margin-bottom:8px;}
+  .tab .t-name{
+    font-size:11px;letter-spacing:1.5px;text-transform:uppercase;
+    font-weight:600;display:block;margin-bottom:4px;
+  }
+  .tab .t-title{
+    font-family:var(--serif);font-size:15px;font-weight:400;
+    line-height:1.3;
+  }
+  .panel{
+    display:none;
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:40px;
+    box-shadow:var(--shadow);
+    animation:fade .4s ease;
+  }
+  .panel.active{display:block;}
+  @keyframes fade{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;}}
+  .panel h3{
+    font-family:var(--serif);font-weight:400;font-size:28px;
+    margin-bottom:8px;letter-spacing:-.3px;
+  }
+  .panel .context{
+    color:var(--muted);font-size:14px;margin-bottom:24px;
+    font-style:italic;
+  }
+  .panel dl{display:grid;grid-template-columns:140px 1fr;gap:14px 24px;}
+  .panel dt{
+    font-size:11px;letter-spacing:1.5px;text-transform:uppercase;
+    color:var(--accent);font-weight:600;padding-top:3px;
+  }
+  .panel dd{font-size:15px;color:var(--ink);}
+  .panel .authors{
+    margin-top:24px;padding-top:24px;border-top:1px dashed var(--line);
+  }
+  .panel .authors .a-label{
+    font-size:11px;letter-spacing:1.5px;text-transform:uppercase;
+    color:var(--muted);font-weight:600;margin-bottom:12px;
+  }
+  .panel .author-chips{display:flex;flex-wrap:wrap;gap:8px;}
+  .chip{
+    background:var(--accent-soft);
+    color:var(--accent);
+    padding:6px 12px;border-radius:99px;
+    font-size:13px;font-weight:500;
+  }
+
+  /* ---------- AUTHORS GRID ---------- */
+  .authors-grid{
+    display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));
+    gap:18px;
+  }
+  .acard{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:28px;
+    transition:all .25s ease;
+    cursor:pointer;
+    position:relative;
+  }
+  .acard:hover{
+    transform:translateY(-2px);
+    box-shadow:var(--shadow);
+    border-color:var(--accent);
+  }
+  .acard .a-emoji{
+    font-size:46px;display:block;margin-bottom:16px;
+  }
+  .acard h4{
+    font-family:var(--serif);font-weight:400;font-size:20px;
+    margin-bottom:4px;letter-spacing:-.2px;
+  }
+  .acard .a-role{
+    font-size:11px;letter-spacing:1.5px;text-transform:uppercase;
+    color:var(--accent);font-weight:600;margin-bottom:14px;
+  }
+  .acard .a-concept{
+    font-style:italic;color:var(--muted);font-size:14px;
+    margin-bottom:12px;
+  }
+  .acard .a-body{
+    font-size:14px;color:var(--ink);
+    max-height:0;overflow:hidden;
+    transition:max-height .4s ease, margin .4s ease;
+    margin-top:0;
+  }
+  .acard.open .a-body{
+    max-height:600px;
+    margin-top:12px;
+  }
+  .acard .a-toggle{
+    font-size:12px;color:var(--accent);font-weight:600;
+    letter-spacing:.5px;
+    display:inline-flex;align-items:center;gap:4px;
+    margin-top:8px;
+  }
+  .acard .a-toggle .arrow{
+    transition:transform .25s ease;display:inline-block;
+  }
+  .acard.open .a-toggle .arrow{transform:rotate(180deg);}
+
+  /* ---------- TRIPTYCH (Garantes) ---------- */
+  .triptych{
+    display:grid;grid-template-columns:repeat(3,1fr);gap:18px;
+  }
+  @media(max-width:780px){.triptych{grid-template-columns:1fr;}}
+  .tcard{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:32px;
+    position:relative;
+    overflow:hidden;
+  }
+  .tcard::before{
+    content:"";position:absolute;left:0;top:0;bottom:0;width:3px;
+    background:var(--accent);
+  }
+  .tcard .big-emoji{
+    font-size:62px;display:block;margin-bottom:20px;
+  }
+  .tcard h4{
+    font-family:var(--serif);font-weight:400;font-size:22px;
+    margin-bottom:6px;
+  }
+  .tcard .author-line{
+    font-size:11px;letter-spacing:1.5px;text-transform:uppercase;
+    color:var(--accent);font-weight:600;margin-bottom:18px;
+  }
+  .tcard p{font-size:14px;color:var(--ink);margin-bottom:14px;}
+  .tcard .crisis{
+    margin-top:18px;padding-top:18px;border-top:1px dashed var(--line);
+    font-size:13px;color:var(--muted);
+  }
+  .tcard .crisis strong{color:var(--accent);display:block;margin-bottom:4px;
+    font-size:11px;letter-spacing:1px;text-transform:uppercase;}
+
+  /* ---------- ANTINOMIA INTERACTIVE ---------- */
+  .antinomia{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:48px;
+    box-shadow:var(--shadow);
+  }
+  .vs-row{
+    display:grid;grid-template-columns:1fr auto 1fr;gap:24px;align-items:center;
+    margin-bottom:32px;
+  }
+  @media(max-width:680px){.vs-row{grid-template-columns:1fr;}.vs-row .vs{display:none;}}
+  .vs-side{
+    text-align:center;padding:24px;
+    border:1px dashed var(--line);border-radius:12px;
+    background:var(--bg);
+  }
+  .vs-side .emoji{font-size:54px;display:block;margin-bottom:10px;}
+  .vs-side h5{
+    font-family:var(--serif);font-weight:400;font-size:24px;margin-bottom:6px;
+  }
+  .vs-side p{font-size:13px;color:var(--muted);}
+  .vs{
+    font-family:var(--serif);font-size:18px;font-style:italic;
+    color:var(--accent);font-weight:400;
+    padding:0 12px;
+  }
+  .resolution{
+    text-align:center;padding:32px;
+    background:var(--accent-soft);border-radius:12px;
+    border:1px solid var(--accent);
+  }
+  .resolution .r-emoji{font-size:54px;display:block;margin-bottom:14px;}
+  .resolution h4{
+    font-family:var(--serif);font-weight:400;font-size:26px;margin-bottom:10px;
+  }
+  .resolution p{font-size:15px;max-width:580px;margin:0 auto;color:var(--ink);}
+
+  /* ---------- ELUCIDACIÓN ---------- */
+  .ops{
+    display:grid;grid-template-columns:repeat(3,1fr);gap:18px;
+  }
+  @media(max-width:780px){.ops{grid-template-columns:1fr;}}
+  .op{
+    background:var(--card);border:1px solid var(--line);
+    border-radius:14px;padding:32px;
+    transition:transform .25s ease;
+  }
+  .op:hover{transform:translateY(-3px);box-shadow:var(--shadow);}
+  .op .num{
+    font-family:var(--serif);font-size:36px;color:var(--accent);
+    font-style:italic;line-height:1;margin-bottom:16px;
+  }
+  .op .emoji{font-size:40px;display:block;margin-bottom:14px;}
+  .op h4{
+    font-family:var(--serif);font-weight:400;font-size:22px;margin-bottom:10px;
+  }
+  .op p{font-size:14px;color:var(--ink);}
+
+  /* ---------- TIMELINE ---------- */
+  .timeline{
+    position:relative;padding-left:32px;
+    border-left:1px solid var(--line);
+  }
+  .tl-item{
+    position:relative;margin-bottom:36px;padding-left:24px;
+  }
+  .tl-item::before{
+    content:"";position:absolute;left:-37px;top:8px;
+    width:10px;height:10px;border-radius:50%;
+    background:var(--bg);border:2px solid var(--accent);
+  }
+  .tl-item .emoji{font-size:30px;display:block;margin-bottom:8px;}
+  .tl-item h5{
+    font-family:var(--serif);font-weight:400;font-size:20px;margin-bottom:4px;
+  }
+  .tl-item .when{
+    font-size:11px;letter-spacing:1.5px;text-transform:uppercase;
+    color:var(--accent);font-weight:600;margin-bottom:8px;
+  }
+  .tl-item p{font-size:14px;color:var(--ink);}
+
+  /* ---------- QUOTE / SÍNTESIS ---------- */
+  .synthesis{
+    background:var(--ink);color:#FAF8F4;
+    border-radius:18px;padding:64px 48px;
+    margin:0 auto;max-width:1100px;
+  }
+  .synthesis .big-emoji{
+    font-size:60px;display:block;margin-bottom:24px;
+  }
+  .synthesis h3{
+    font-family:var(--serif);font-weight:400;font-size:30px;
+    line-height:1.4;margin-bottom:18px;
+  }
+  .synthesis h3 em{color:#E8A07A;font-style:italic;}
+  .synthesis p{color:#BFB9AE;font-size:15px;max-width:680px;}
+
+  /* ---------- FOOTER ---------- */
+  footer{
+    border-top:1px solid var(--line);
+    padding:48px 28px;text-align:center;
+    color:var(--muted);font-size:12px;letter-spacing:.5px;
+  }
+  footer .emojis{font-size:28px;margin-bottom:14px;display:block;}
+
+  /* ---------- TOGGLE UTIL ---------- */
+  .pill-toggle{
+    display:inline-flex;background:var(--bg);
+    border:1px solid var(--line);border-radius:99px;
+    padding:4px;gap:2px;margin-bottom:24px;
+  }
+  .pill-toggle button{
+    border:none;background:transparent;cursor:pointer;
+    padding:8px 16px;border-radius:99px;
+    font-size:12px;letter-spacing:.5px;font-weight:500;
+    color:var(--muted);transition:all .2s;
+  }
+  .pill-toggle button.active{background:var(--ink);color:var(--bg);}
+
+  /* ---------- RESPONSIVE NAV ---------- */
+  @media(max-width:680px){
+    .nav-links{display:none;}
+    .panel dl{grid-template-columns:1fr;}
+    .panel{padding:28px 20px;}
+    header.hero{padding:80px 24px 60px;}
+    section{padding:60px 24px;}
+    .synthesis{padding:48px 28px;}
+    .antinomia{padding:32px 24px;}
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ NAV ============ -->
+<nav class="top">
+  <div class="nav-inner">
+    <div class="brand"><span class="dot"></span> Lo Grupal · Campo de Problemas</div>
+    <div class="nav-links">
+      <a href="#momentos">Momentos</a>
+      <a href="#autores">Autores</a>
+      <a href="#garantes">Garantes</a>
+      <a href="#antinomia">Antinomia</a>
+      <a href="#elucidacion">Elucidación</a>
+      <a href="#genealogia">Genealogía</a>
+    </div>
+  </div>
+</nav>
+
+<!-- ============ HERO ============ -->
+<header class="hero">
+  <div class="eyebrow">Unidad I · Resumen visual</div>
+  <h1>Del <em>objeto discreto</em><br/>al campo de problemas.</h1>
+  <p class="lede">Una cartografía sobre lo grupal: tres momentos epistémicos, autores clave y herramientas conceptuales para pensar los colectivos sin reducirlos a dogmas ni a esencias. <em>Met-odhos</em>: ponerse en camino.</p>
+  <div class="emoji-row">🧭 🪟 🌀 🧩 🪤 🔧</div>
+</header>
+
+<!-- ============ MOMENTOS EPISTÉMICOS ============ -->
+<section id="momentos">
+  <div class="sec-head">
+    <span class="num">01</span>
+    <h2>Tres momentos epistémicos de lo grupal</h2>
+    <span class="emoji">🕰️</span>
+  </div>
+  <p style="max-width:680px;color:var(--muted);margin-bottom:32px;font-size:15px;">
+    Ana María Fernández reconstruye genealógicamente las teorizaciones sobre lo grupal en tres momentos epistémicos. Cada uno responde a urgencias sociohistóricas distintas y produce una concepción diferente del grupo.
+  </p>
+
+  <div class="tabs" role="tablist">
+    <button class="tab active" data-tab="m1">
+      <span class="t-emoji">⚙️</span>
+      <span class="t-name">Primer momento · 1920–30</span>
+      <span class="t-title">El grupo como totalidad y sistema en equilibrio</span>
+    </button>
+    <button class="tab" data-tab="m2">
+      <span class="t-emoji">🌙</span>
+      <span class="t-name">Segundo momento · Postguerras</span>
+      <span class="t-title">Irrupción del psicoanálisis y la psicología social</span>
+    </button>
+    <button class="tab" data-tab="m3">
+      <span class="t-emoji">🌀</span>
+      <span class="t-name">Tercer momento · Crisis</span>
+      <span class="t-title">Agotamiento del objeto discreto y transdisciplina</span>
+    </button>
+  </div>
+
+  <!-- Panel 1 -->
+  <div class="panel active" id="m1">
+    <h3>⚙️ El grupo como sistema en equilibrio</h3>
+    <p class="context">EE.UU. · entreguerras y Gran Depresión · demanda industrial</p>
+    <dl>
+      <dt>Urgencia</dt><dd>Optimizar productividad laboral, prevenir conflictos en fábricas e integrar masas de inmigrantes.</dd>
+      <dt>Concepción</dt><dd>El grupo como objeto discreto y "sistema dinámico en equilibrio": el todo es diferente a la suma de las partes.</dd>
+      <dt>Coordinador</dt><dd>Técnico conductor que regula tensiones, neutraliza desvíos y mantiene la cohesión integrada.</dd>
+    </dl>
+    <div class="authors">
+      <div class="a-label">Autores representativos</div>
+      <div class="author-chips">
+        <span class="chip">Elton Mayo · Hawthorne</span>
+        <span class="chip">Kurt Lewin · Teoría del campo</span>
+        <span class="chip">Jacob Moreno · Sociometría</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Panel 2 -->
+  <div class="panel" id="m2">
+    <h3>🌙 La irrupción del psicoanálisis</h3>
+    <p class="context">Postguerras · crisis institucionales · viraje hacia lo inconsciente</p>
+    <dl>
+      <dt>Desplazamiento</dt><dd>De la productividad y la dinámica visible hacia la dimensión inconsciente, la transferencia y los organizadores psíquicos grupales.</dd>
+      <dt>Concepción</dt><dd>El grupo se piensa a partir de sus latencias, mitos, ilusiones de unidad y supuestos básicos.</dd>
+      <dt>Apertura</dt><dd>El grupo deja de ser sólo un sistema visible para devenir un campo atravesado por lo inconsciente.</dd>
+    </dl>
+    <div class="authors">
+      <div class="a-label">Autores representativos</div>
+      <div class="author-chips">
+        <span class="chip">Wilfred Bion</span>
+        <span class="chip">Didier Anzieu</span>
+        <span class="chip">René Kaës</span>
+        <span class="chip">Enrique Pichon-Rivière</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Panel 3 -->
+  <div class="panel" id="m3">
+    <h3>🌀 Transdisciplina y caja de herramientas</h3>
+    <p class="context">Agotamiento del "objeto discreto" · criterio desdisciplinario</p>
+    <dl>
+      <dt>Ruptura</dt><dd>Evidencia que ninguna disciplina en soledad explica lo grupal. El grupo no es un "adentro" aislado sino una trama multidimensional.</dd>
+      <dt>Trama</dt><dd>Atravesada por dimensiones deseantes, históricas, institucionales, políticas y económicas.</dd>
+      <dt>Método</dt><dd>Reemplaza marcos dogmáticos por una caja de herramientas conceptual y el bucle de problematización recursiva (<em>met-odhos</em>: ponerse en camino).</dd>
+      <dt>Intervención</dt><dd>Invención de dispositivos <em>in situ</em> con capacidad de alojar lo inusitado.</dd>
+    </dl>
+    <div class="authors">
+      <div class="a-label">Tendencia de desvío (Argentina · 1960-70)</div>
+      <div class="author-chips">
+        <span class="chip">Ana María Fernández</span>
+        <span class="chip">Baremblitt</span>
+        <span class="chip">Pavlovsky</span>
+        <span class="chip">De Brasi</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ AUTORES ============ -->
+<section id="autores">
+  <div class="sec-head">
+    <span class="num">02</span>
+    <h2>Autores y herramientas conceptuales</h2>
+    <span class="emoji">🧩</span>
+  </div>
+  <p style="max-width:680px;color:var(--muted);margin-bottom:32px;font-size:15px;">
+    Cada autor aporta una herramienta de pensamiento estratégica. Tocá cada tarjeta para desplegar su contribución.
+  </p>
+
+  <div class="authors-grid">
+
+    <div class="acard" data-acard>
+      <span class="a-emoji">🧰</span>
+      <h4>Ana María Fernández</h4>
+      <div class="a-role">Del objeto al campo</div>
+      <div class="a-concept">"Caja de herramientas" + met-odhos</div>
+      <p style="font-size:14px;">Desplaza la pregunta por el <em>quién</em> (esencia) hacia el <em>cómo se produce sentido</em>. Lo grupal como campo de problemas multidimensional.</p>
+      <div class="a-body">
+        <p>Reemplaza marcos teóricos dogmáticos por una caja de herramientas de inspiración foucaultiana, articulada en un bucle recursivo entre herramientas, dispositivos en acción, elucidación de experiencias y reformulación conceptual permanente.</p>
+        <p style="margin-top:10px;">La subjetividad no preexiste como sustancia individual: se produce en el <em>"entre"</em> de un colectivo en acción.</p>
+      </div>
+      <span class="a-toggle">Desplegar <span class="arrow">▾</span></span>
+    </div>
+
+    <div class="acard" data-acard>
+      <span class="a-emoji">🧠</span>
+      <h4>Hugo Zemelman</h4>
+      <div class="a-role">Pensar epistémico</div>
+      <div class="a-concept">Desfase teoría / realidad</div>
+      <p style="font-size:14px;">La realidad es mutable y compleja; las teorías, más lentas. Aplicar marcos cerrados produce el riesgo de "inventar realidades".</p>
+      <div class="a-body">
+        <p>Contrapone el <strong>pensar teórico</strong> (contenidos prefijados, enunciados predicativos) al <strong>pensar epistémico</strong>: actitud preteórica sin contenido preestablecido, cuyo motor es la pregunta.</p>
+        <p style="margin-top:10px;">Propone el uso de <em>categorías</em>: instrumentos gnoseológicos abiertos a múltiples posibilidades de contenido (poder, sujeto, conflicto) y vencer la inercia mental atreviéndose a "pensar en contra de las propias certezas".</p>
+      </div>
+      <span class="a-toggle">Desplegar <span class="arrow">▾</span></span>
+    </div>
+
+    <div class="acard" data-acard>
+      <span class="a-emoji">🌋</span>
+      <h4>Cornelius Castoriadis</h4>
+      <div class="a-role">Significaciones imaginarias</div>
+      <div class="a-concept">SIS · instituido / instituyente</div>
+      <p style="font-size:14px;">Las sociedades se estructuran sobre un <em>magma</em> de Significaciones Imaginarias Sociales que otorgan cohesión e inteligibilidad.</p>
+      <div class="a-body">
+        <p>Distingue <strong>Imaginario Instituido</strong> (normas, valores y leyes ya consolidadas) del <strong>Imaginario Instituyente</strong>: potencia de creación radical del colectivo anónimo para hacer surgir significaciones inéditas.</p>
+        <p style="margin-top:10px;">El <strong>Proyecto de Autonomía</strong> (<em>autos-nomos</em>) exige reconocer que las normas son creaciones humanas y, por tanto, transformables. El "individuo" mismo es una fabricación sociohistórica, no un dato biológico.</p>
+      </div>
+      <span class="a-toggle">Desplegar <span class="arrow">▾</span></span>
+    </div>
+
+    <div class="acard" data-acard>
+      <span class="a-emoji">🌿</span>
+      <h4>Deleuze & Guattari</h4>
+      <div class="a-role">Ontología rizomática</div>
+      <div class="a-concept">Multiplicidad plana (n − 1)</div>
+      <p style="font-size:14px;">Modelo acentrado, sin jerarquía arborescente. Cualquier punto se conecta con cualquier otro.</p>
+      <div class="a-body">
+        <p>Crítica al "árbol-raíz" que piensa la realidad como Uno que deviene Dos (individuo/sociedad). El rizoma sustrae la unidad central: <strong>(n − 1)</strong>.</p>
+        <p style="margin-top:10px;"><strong>Mapa vs. Calco</strong>: el mapa es abierto, conectable, desmontable y orientado a la experimentación sobre lo real; el calco reproduce, aísla, sobrecodifica y congela.</p>
+      </div>
+      <span class="a-toggle">Desplegar <span class="arrow">▾</span></span>
+    </div>
+
+    <div class="acard" data-acard>
+      <span class="a-emoji">👁️</span>
+      <h4>Foucault / García Fanlo</h4>
+      <div class="a-role">El dispositivo</div>
+      <div class="a-concept">Regímenes de visibilidad</div>
+      <p style="font-size:14px;">Red heterogénea (discursos, leyes, instituciones) que responde a una urgencia sociohistórica y opera como máquina de hacer ver y hacer hablar.</p>
+      <div class="a-body">
+        <p>Cada dispositivo establece qué es visible y enunciable en cada época. En las intervenciones grupales funcionan como <em>verdaderas teorías en acto</em>.</p>
+        <p style="margin-top:10px;">El individuo no es un sujeto primario reprimido por el poder, sino un <strong>efecto o producto directo</strong> de los dispositivos de poder y saber.</p>
+      </div>
+      <span class="a-toggle">Desplegar <span class="arrow">▾</span></span>
+    </div>
+
+    <div class="acard" data-acard>
+      <span class="a-emoji">🪞</span>
+      <h4>Silvia Bleichmar</h4>
+      <div class="a-role">Psiquismo vs. subjetividad</div>
+      <div class="a-concept">Constitución / producción</div>
+      <p style="font-size:14px;">Deslinde entre la constitución del aparato psíquico (invariantes universales) y la producción de subjetividad (histórica, social, institucional).</p>
+      <div class="a-body">
+        <p><strong>Constitución del aparato psíquico</strong>: invariantes estructurales como el inconsciente, la represión originaria y las pulsiones.</p>
+        <p style="margin-top:10px;"><strong>Producción de subjetividad</strong>: proceso histórico atravesado por dispositivos, reglas de ciudadanía, formas de trabajo e imaginarios de cada época. La sociedad no "aplasta" al individuo: constituye las coordenadas desde las cuales el psiquismo se expresa.</p>
+      </div>
+      <span class="a-toggle">Desplegar <span class="arrow">▾</span></span>
+    </div>
+
+    <div class="acard" data-acard>
+      <span class="a-emoji">🪢</span>
+      <h4>René Kaës</h4>
+      <div class="a-role">Apuntalamiento intersubjetivo</div>
+      <div class="a-concept">Garantes · contrato narcisista</div>
+      <p style="font-size:14px;">El psiquismo individual se sostiene sobre garantes metapsíquicos encastrados en garantes metasociales.</p>
+      <div class="a-body">
+        <p>Retoma a Aulagnier y Touraine para explicar la articulación entre lo social y lo psíquico en la estructuración del sujeto mediante tres conceptos: garante metasocial, garante metapsíquico y contrato narcisista.</p>
+        <p style="margin-top:10px;">Cuando los garantes metasociales se tambalean, los metapsíquicos pierden eficacia: vacíos de simbolización, fallas en la subjetivación, sufrimientos de los límites.</p>
+      </div>
+      <span class="a-toggle">Desplegar <span class="arrow">▾</span></span>
+    </div>
+
+    <div class="acard" data-acard>
+      <span class="a-emoji">🎭</span>
+      <h4>Pichon-Rivière &amp; co.</h4>
+      <div class="a-role">Tendencia de desvío · AR</div>
+      <div class="a-concept">Psicología social comunitaria</div>
+      <p style="font-size:14px;">Argentina, 1960-70: rompen con el psicoanálisis individualista y sacan el trabajo grupal a hospitales, villas y fábricas.</p>
+      <div class="a-body">
+        <p>Pichon-Rivière crea la <strong>Psicología Social (ECRO)</strong>; Pavlovsky la <strong>Multiplicación Dramática</strong>; Ulloa, Kesselman, Bauleo y De Brasi desarrollan el <strong>Institucionalismo Crítico</strong>.</p>
+        <p style="margin-top:10px;">Articularon lo terapéutico con lo político en contextos de convulsión social y dictaduras.</p>
+      </div>
+      <span class="a-toggle">Desplegar <span class="arrow">▾</span></span>
+    </div>
+
+  </div>
+</section>
+
+<!-- ============ GARANTES TRIPTYCH ============ -->
+<section id="garantes">
+  <div class="sec-head">
+    <span class="num">03</span>
+    <h2>Garantes y contrato narcisista</h2>
+    <span class="emoji">🪨</span>
+  </div>
+  <p style="max-width:680px;color:var(--muted);margin-bottom:32px;font-size:15px;">
+    René Kaës (retomando a Aulagnier y Touraine) explica cómo se articulan lo social y lo psíquico en la estructuración del sujeto.
+  </p>
+
+  <div class="triptych">
+    <div class="tcard">
+      <span class="big-emoji">🏛️</span>
+      <h4>Garante Metasocial</h4>
+      <div class="author-line">Kaës / Touraine</div>
+      <p>Grandes estructuras macro-sociales, ideológicas, culturales y políticas que enmarcan y regulan la vida colectiva: mitos de origen, religión, ideologías de progreso, Estado-Nación, marco jurídico.</p>
+      <p>Otorga estabilidad, certezas y legitimidad incuestionable a las formaciones sociales, ofreciendo "grandes relatos" que orientan las normas y marcas identificatorias comunitarias.</p>
+      <div class="crisis">
+        <strong>Crisis</strong>
+        En sociedades posmodernas / posindustriales estos garantes caen o se fragmentan: las certezas y valores compartidos entran en crisis, debilitando las reglas de la vida social.
+      </div>
+    </div>
+
+    <div class="tcard">
+      <span class="big-emoji">🧷</span>
+      <h4>Garante Metapsíquico</h4>
+      <div class="author-line">Kaës</div>
+      <p>Dispositivos, leyes estructurantes, alianzas inconscientes, prohibiciones fundamentales (incesto, asesinato) y marcos de representación que forman el trasfondo imprescriptible del psiquismo individual.</p>
+      <p>Funcionan como apuntalamiento intersubjetivo e implícito sobre el cual el Yo puede construirse, pensar, simbolizar y procesar la experiencia pulsional.</p>
+      <div class="crisis">
+        <strong>Articulación</strong>
+        No flotan en el vacío: se encastran sobre los garantes metasociales. Si aquellos se tambalean, éstos pierden eficacia y se producen vacíos de simbolización, fallas en la subjetivación y sufrimientos de los límites.
+      </div>
+    </div>
+
+    <div class="tcard">
+      <span class="big-emoji">🤝</span>
+      <h4>Contrato Narcisista</h4>
+      <div class="author-line">Aulagnier / Kaës</div>
+      <p>Alianza metapsíquica inconsciente que funda la relación entre el sujeto singular y el conjunto social / intergeneracional al que llega. Pacto de doble vía:</p>
+      <p><strong>Del grupo al sujeto:</strong> lo acoge, le otorga un lugar prescripto en la cadena de las generaciones, lo invierte narcisísticamente y le transmite ideales, mitos y valores.</p>
+      <p><strong>Del sujeto al grupo:</strong> asume la "misión" de ser portador y continuador de la vida y los ideales del conjunto.</p>
+      <div class="crisis">
+        <strong>Efectos de su falla</strong>
+        Exclusión, desempleo, violencia, exilio o precariedad extrema: vivencia de desheredamiento, errancia psíquica y dificultad para encontrar "un lugar en el mundo".
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ANTINOMIA ============ -->
+<section id="antinomia">
+  <div class="sec-head">
+    <span class="num">04</span>
+    <h2>Antinomia individuo / sociedad</h2>
+    <span class="emoji">⚖️</span>
+  </div>
+  <p style="max-width:680px;color:var(--muted);margin-bottom:32px;font-size:15px;">
+    Uno de los a priori epistemológicos centrales del pensamiento moderno que la disciplina necesita desconstruir: presupone dos entidades sustanciales, cerradas y preexistentes.
+  </p>
+
+  <div class="antinomia">
+    <div class="vs-row">
+      <div class="vs-side">
+        <span class="emoji">🧍</span>
+        <h5>Individuo</h5>
+        <p>"Adentro" psíquico, supuesto previo, sustancia individual cerrada.</p>
+      </div>
+      <div class="vs">vs.</div>
+      <div class="vs-side">
+        <span class="emoji">🌐</span>
+        <h5>Sociedad</h5>
+        <p>"Afuera" regulador, supuesto externo que determina o reprime.</p>
+      </div>
+    </div>
+
+    <div class="resolution">
+      <span class="r-emoji">🌀</span>
+      <h4>La subjetividad se produce en el <em>entre</em></h4>
+      <p>No hay primero un "individuo aislado" que luego entra en la sociedad: la dimensión subjetiva se produce inmanentemente en la trama del colectivo en acción. El sujeto es un producto sociohistórico, atravesado por dispositivos, SIS y coordenadas de cada época.</p>
+    </div>
+
+    <div style="margin-top:32px;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;">
+      <div style="padding:20px;border:1px dashed var(--line);border-radius:10px;">
+        <div style="font-size:24px;margin-bottom:8px;">🏭</div>
+        <strong style="font-family:var(--serif);font-size:16px;">Foucault</strong>
+        <p style="font-size:13px;color:var(--muted);margin-top:6px;">El individuo es <em>efecto</em> de los dispositivos de poder/saber, no sujeto primario reprimido.</p>
+      </div>
+      <div style="padding:20px;border:1px dashed var(--line);border-radius:10px;">
+        <div style="font-size:24px;margin-bottom:8px;">🚶</div>
+        <strong style="font-family:var(--serif);font-size:16px;">Castoriadis</strong>
+        <p style="font-size:13px;color:var(--muted);margin-top:6px;">El "individuo social" es fabricación sociohistórica: "fragmento ambulante" de la sociedad.</p>
+      </div>
+      <div style="padding:20px;border:1px dashed var(--line);border-radius:10px;">
+        <div style="font-size:24px;margin-bottom:8px;">🔬</div>
+        <strong style="font-family:var(--serif);font-size:16px;">Bleichmar</strong>
+        <p style="font-size:13px;color:var(--muted);margin-top:6px;">Constitución psíquica (invariante) ≠ producción de subjetividad (histórica).</p>
+      </div>
+      <div style="padding:20px;border:1px dashed var(--line);border-radius:10px;">
+        <div style="font-size:24px;margin-bottom:8px;">🗺️</div>
+        <strong style="font-family:var(--serif);font-size:16px;">Zemelman</strong>
+        <p style="font-size:13px;color:var(--muted);margin-top:6px;">Sujetos múltiples y heterogéneos en matrices sociohistóricas complejas.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ELUCIDACIÓN ============ -->
+<section id="elucidacion">
+  <div class="sec-head">
+    <span class="num">05</span>
+    <h2>Elucidación crítica</h2>
+    <span class="emoji">🔍</span>
+  </div>
+  <p style="max-width:680px;color:var(--muted);margin-bottom:32px;font-size:15px;">
+    Castoriadis: "pensar lo que se hace y saber lo que se piensa". Fernández lo sistematiza en tres operaciones metodológicas para desmontar certezas.
+  </p>
+
+  <div class="ops">
+    <div class="op">
+      <div class="num">i.</div>
+      <span class="emoji">🌱</span>
+      <h4>Desnaturalizar</h4>
+      <p>Fisurar los sentidos comunes disciplinarios y sociales que presentan a las instituciones, los roles o las desigualdades como fenómenos naturales, biológicos u órdenes inmutables.</p>
+    </div>
+    <div class="op">
+      <div class="num">ii.</div>
+      <span class="emoji">🪓</span>
+      <h4>Deconstruir</h4>
+      <p>Desmontar las lógicas de la diferencia y los principios de ordenamiento binario u arborescente a partir de los cuales se ha clasificado y jerarquizado la realidad.</p>
+    </div>
+    <div class="op">
+      <div class="num">iii.</div>
+      <span class="emoji">📜</span>
+      <h4>Genealogizar</h4>
+      <p>Rastrear los <em>a priori</em> epistémicos, las condiciones sociohistóricas de posibilidad y las urgencias institucionales en las que emergieron los conceptos y dispositivos técnicos.</p>
+    </div>
+  </div>
+
+  <div style="margin-top:32px;padding:24px;background:var(--card);border:1px solid var(--line);border-radius:14px;">
+    <div style="display:flex;align-items:start;gap:18px;flex-wrap:wrap;">
+      <span style="font-size:38px;">🧭</span>
+      <div style="flex:1;min-width:240px;">
+        <strong style="font-family:var(--serif);font-size:18px;">Moral de la incomodidad</strong>
+        <p style="font-size:14px;color:var(--muted);margin-top:6px;">
+          Merleau-Ponty (retomado por Foucault y Fernández): no sentirse intelectualmente cómodo con las propias evidencias. Opera como caución metodológica frente a la tentación de transformar los instrumentos teóricos en dogmas o regímenes de verdad.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ GENEALOGÍA / TIMELINE ============ -->
+<section id="genealogia">
+  <div class="sec-head">
+    <span class="num">06</span>
+    <h2>Genealogía de los discursos sobre lo grupal</h2>
+    <span class="emoji">🗓️</span>
+  </div>
+  <p style="max-width:680px;color:var(--muted);margin-bottom:32px;font-size:15px;">
+    Ningún concepto, técnica ni teoría sobre los grupos nace "pura" en un laboratorio neutral. Tres órdenes de condicionantes confluyen: <strong>histórico-sociales</strong>, <strong>institucionales</strong> y <strong>teórico-epistémicos</strong>.
+  </p>
+
+  <div class="timeline">
+    <div class="tl-item">
+      <span class="emoji">⚙️</span>
+      <div class="when">1920 · 1930 · EE.UU.</div>
+      <h5>Crisis del industrialismo</h5>
+      <p>Taylorismo, Gran Depresión, masas de inmigrantes. Mayo (Hawthorne) descubre factores psicosociales; Lewin formula la teoría del campo y propone el liderazgo democrático como antídoto frente al fascismo; Moreno crea sociometría y psicodrama.</p>
+    </div>
+    <div class="tl-item">
+      <span class="emoji">🌙</span>
+      <div class="when">Postguerras</div>
+      <h5>Irrupción del psicoanálisis</h5>
+      <p>Bion, Anzieu, Kaës, Pichon-Rivière. La urgencia se desplaza hacia la elaboración de lo inconsciente, la latencia, los organizadores psíquicos grupales y la transferencia.</p>
+    </div>
+    <div class="tl-item">
+      <span class="emoji">🎭</span>
+      <div class="when">1960 · 1970 · Argentina</div>
+      <h5>Tendencia de desvío</h5>
+      <p>Convulsión social y dictaduras. Pichon-Rivière, Pavlovsky, Ulloa, Kesselman, Bauleo, De Brasi: psicología social comunitaria, multiplicación dramática, institucionalismo crítico. Trabajo grupal en hospitales, villas y fábricas.</p>
+    </div>
+    <div class="tl-item">
+      <span class="emoji">💧</span>
+      <div class="when">Modernidad tardía</div>
+      <h5>De sociedad salarial a sociedad de control</h5>
+      <p>Buzzella: la Modernidad Sólida producía al <em>Sujeto Ciudadano</em> (estabilidad, filiación, proyecto). La Modernidad Líquida / neoliberalismo desmantela el empleo formal y produce al <em>Sujeto Consumidor</em>: flexibilidad, precariedad, presente sin brújula.</p>
+    </div>
+    <div class="tl-item">
+      <span class="emoji">🌐</span>
+      <div class="when">De Foucault a Deleuze</div>
+      <h5>De las sociedades disciplinarias a las de control</h5>
+      <p>Deleuze conceptualiza el pasaje de las sociedades de encierro (escuela, fábrica, cárcel) descritas por Foucault hacia sociedades de control fluidas, abiertas y algorítmicas.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SÍNTESIS ============ -->
+<section style="padding-bottom:80px;">
+  <div class="synthesis">
+    <span class="big-emoji">🧭</span>
+    <h3>El grupo no es un <em>"adentro"</em> aislado: es una trama multidimensional atravesada por lo deseante, lo histórico, lo institucional, lo político y lo económico.</h3>
+    <p>Pensar lo grupal exige desplazar la pregunta por la esencia hacia el cómo se produce sentido; reemplazar los marcos dogmáticos por una caja de herramientas; asumir la actitud epistémica de la pregunta; y aceptar que la subjetividad se produce en el <em>entre</em> de un colectivo en acción.</p>
+  </div>
+</section>
+
+<!-- ============ FOOTER ============ -->
+<footer>
+  <span class="emojis">🧭 🪟 🌀 🧩 🪤 🔧</span>
+  <div>Lo Grupal · Campo de problemas · Unidad I</div>
+  <div style="margin-top:6px;opacity:.6;">Diseño minimalista · HTML5 autocontenido</div>
+</footer>
+
+<script>
+  // ---------- TABS ----------
+  const tabs = document.querySelectorAll('.tab');
+  const panels = document.querySelectorAll('.panel');
+  tabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      const target = tab.dataset.tab;
+      tabs.forEach(t => t.classList.remove('active'));
+      panels.forEach(p => p.classList.remove('active'));
+      tab.classList.add('active');
+      document.getElementById(target).classList.add('active');
+    });
+  });
+
+  // ---------- ACCORDION CARDS ----------
+  document.querySelectorAll('[data-acard]').forEach(card => {
+    card.addEventListener('click', () => {
+      card.classList.toggle('open');
+    });
+  });
+
+  // ---------- SMOOTH SCROLL & ACTIVE NAV ----------
+  const navLinks = document.querySelectorAll('.nav-links a');
+  navLinks.forEach(link => {
+    link.addEventListener('click', (e) => {
+      e.preventDefault();
+      const target = document.querySelector(link.getAttribute('href'));
+      if (target) {
+        const offset = 70;
+        const top = target.getBoundingClientRect().top + window.pageYOffset - offset;
+        window.scrollTo({ top, behavior: 'smooth' });
+      }
+    });
+  });
+</script>
+
+</body>
+</html>

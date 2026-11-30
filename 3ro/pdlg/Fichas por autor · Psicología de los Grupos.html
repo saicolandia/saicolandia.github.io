@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fichas por autor · Psicología de los Grupos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f5f7fa;--card:#fff;--ink:#17202e;--mute:#5a6578;--line:#d9dfe8;--m1:#2f4fa8;--m2:#0b6b63;--warn:#fbeed5;--warnink:#5b3c00;color-scheme:light;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10151e;--card:#182030;--ink:#e8edf5;--mute:#9aa7bb;--line:#2a3548;--m1:#8fa8f0;--m2:#5ccfc3;--warn:#3a2f14;--warnink:#f3d79a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#10151e;--card:#182030;--ink:#e8edf5;--mute:#9aa7bb;--line:#2a3548;--m1:#8fa8f0;--m2:#5ccfc3;--warn:#3a2f14;--warnink:#f3d79a;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:720px;margin:0 auto;padding:16px 16px 48px}
+h1{font:700 1.55rem/1.2 "Source Serif 4",Georgia,serif;margin:8px 0 4px}
+.sub{color:var(--mute);margin:0 0 14px;font-size:.92rem}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);padding:8px 0 10px;z-index:5;border-bottom:1px solid var(--line)}
+input[type=search]{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+button.chip{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 13px;font:inherit;font-size:.88rem;cursor:pointer}
+button.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid var(--m1);outline-offset:2px}
+details{background:var(--card);border:1px solid var(--line);border-radius:8px;margin:10px 0}
+summary{cursor:pointer;padding:13px 14px;list-style:none;display:flex;gap:10px;align-items:baseline;justify-content:space-between}
+summary::-webkit-details-marker{display:none}
+summary .n{font:600 1.08rem "Source Serif 4",Georgia,serif}
+summary .t{font-size:.8rem;color:var(--mute);white-space:nowrap}
+.prac .n{filter:blur(7px);transition:filter .2s}
+.prac details[open] .n,.prac .n.show{filter:none}
+.idea{padding:0 14px 6px;margin:0;font-weight:600}
+.body{padding:0 14px 14px}
+dl{margin:8px 0}
+dt{font-weight:600;margin-top:9px}
+dd{margin:2px 0 0;color:var(--mute);font-size:.93rem}
+.ojo{background:var(--warn);color:var(--warnink);border-radius:6px;padding:9px 11px;margin:10px 0 4px;font-size:.9rem}
+.disc{font-size:.9rem;color:var(--mute);margin:8px 0 0}
+.m1{color:var(--m1)}.m2{color:var(--m2)}
+.poder{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--m2);border-radius:8px;padding:11px 13px;margin:14px 0;font-size:.92rem}
+.empty{color:var(--mute);padding:20px 0;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Fichas por autor</h1>
+<p class="sub">Psicología de los Grupos · recuperatorio, módulos 1 y 2</p>
+<div class="bar">
+<input type="search" id="q" placeholder="Buscar autor o concepto" aria-label="Buscar autor o concepto">
+<div class="chips">
+<button class="chip" data-f="all" aria-pressed="true">Todos</button>
+<button class="chip" data-f="1" aria-pressed="false">Módulo 1</button>
+<button class="chip" data-f="2" aria-pressed="false">Módulo 2</button>
+<button class="chip" id="prac" aria-pressed="false">Tapar autores</button>
+</div>
+</div>
+<div class="poder"><b>Imaginario social, en este orden:</b> definición → psique y sociedad (irreductibles e indisociables) → instituido / instituyente → elementos que hacen funcionar el poder (fuerza o violencia, discursos del orden, imaginarios sociales y mito).</div>
+<div id="list"></div>
+<p class="empty" id="empty" hidden>No hay fichas que coincidan.</p>
+</div>
+<script>
+var A=[
+{n:"Ana María Fernández",m:"1 y 2",i:"Lo grupal es un campo de problemas atravesado por múltiples inscripciones (deseantes, históricas, institucionales, políticas, económicas). Rechaza pensar el grupo como objeto discreto.",
+c:[["Objeto discreto","El grupo como entidad aislada y cerrada; es lo que critica."],["Tres momentos epistémicos","1.º Gestalt (el todo es más que la suma). 2.º organizadores psíquicos grupales (psicoanálisis). 3.º agotamiento del objeto discreto: transdisciplina, multiplicidad, cajas de herramientas."],["Desdisciplinar","Desnaturalizar, deconstruir, genealogizar. Se trabaja con elucidación crítica."],["Caja de herramientas","Apropiación de Foucault: teorías como instrumentos locales, sin dogma."],["Problematización recursiva","Circuito: caja de herramientas + dispositivos en acción + elucidación de experiencias + reformulación conceptual permanente."],["Imaginario grupal","Mitos de origen, ilusiones y utopías que un número numerable de personas inventa. No es lo mismo que imaginario social."],["Jóvenes de vidas grises","Plusconformidad: acatamiento exhaustivo a la exigencia de rendimiento, con desbordes pulsionales."]],
+o:"Decir “múltiples inscripciones” a la letra. No mezclarla con Zemelman ni con Rizoma. El nudo grupal es probablemente del módulo 3.",d:"Positivismo y el grupo como objeto discreto."},
+{n:"Cornelius Castoriadis",m:"2",i:"La sociedad se instituye creando significaciones imaginarias. Psique y sociedad son irreductibles e indisociables.",
+c:[["Capacidad imaginante","Creación radical de formas y significaciones “de la nada” (ex nihilo)."],["Significaciones imaginarias sociales","Organizadores de sentido: definen qué es real, valioso, legítimo o prohibido en una época."],["Instituido (efectivo)","Significaciones y mitos consolidados que dan cohesión y continuidad; reproducen el orden."],["Instituyente (radical)","Potencia transformadora que crea nuevos organizadores de sentido y abre líneas de fuga."],["Magma de significaciones","Orden de lo social-histórico: contiene lógicas pero no se reduce a ellas."],["Elucidación crítica","Pensar lo que se hace y saber lo que se piensa."],["Autonomía y heteronomía","Heteronomía: la ley viene de una fuente extrasocial. Autonomía: la sociedad se auto-instituye y se hace responsable."]],
+o:"Empezar siempre por la definición. Imaginario social no es imaginario grupal. Faltó lo instituyente en el parcial.",d:"Pensamiento heredado (lógica conjuntista-identitaria)."},
+{n:"Hugo Zemelman",m:"1",i:"Hay un desajuste entre las teorías heredadas y una realidad que cambia; hace falta pensar epistémicamente.",
+c:[["Pensar teórico","Predicativo, con contenidos y hipótesis ya fijados; afirma cosas cerradas sobre lo real."],["Pensar epistémico","Parte de la pregunta y la duda, sin contenidos fijos."],["Categorías y conceptos","Las categorías admiten múltiples contenidos; los conceptos tienen definición cerrada."],["Construcción de problemas","Distanciarse de lo codificado y no confundir el problema con un tema recortado."],["Lectura por lógicas constructoras","Rastrear cómo el autor problematizó su época, más allá de sus conclusiones."]],
+o:"Si preguntan por Fernández, no desviarse a Zemelman.",d:"Corpora teóricos congelados."},
+{n:"Gilles Deleuze (y Guattari)",m:"1 y 2",i:"Pensar desde la multiplicidad y el “entre”, no desde lo Uno. El control reemplaza al encierro.",
+c:[["Rizoma y árbol","Modelo acentrado y no jerárquico, frente al modelo arbóreo con raíz y centro."],["Principios del rizoma","Conexión, heterogeneidad, ruptura (recomienza en las líneas de fuga)."],["Mapa y calco","El mapa es abierto y experimental; el calco reproduce una estructura fija."],["Multiplicidad (n−1)","Sin centro ni unidad de origen; lo Uno entra restándolo."],["Agenciamiento","Acoplamiento de elementos heterogéneos que transforma el sistema."],["Desterritorialización","Salir de un territorio por líneas de fuga y abrir nuevas alianzas."],["Sociedades de control","Modulación continua en lugar de encierro; el individuo pasa a ser “dividuo” cifrado."],["Dispositivo","Máquina de ver y hablar: líneas de saber, poder y subjetividad."]],
+o:"Cuando preguntan por los principios del rizoma, no mezclar con Fernández.",d:"Dualismos, binarismos y pensamiento de lo Uno."},
+{n:"Michel Foucault",m:"2",i:"No hay naturaleza humana: la pregunta es cómo se produce un sujeto en cada época.",
+c:[["Genealogía del sujeto","Desesencializa al sujeto."],["Modos de subjetivación","Prácticas discursivas y no discursivas con que una sociedad produce sus formas de existencia."],["Dispositivo","Red heterogénea de saber-poder (lo dicho y lo no dicho) que responde a una urgencia histórica."],["Microfísica del poder","El poder no se posee ni reprime solamente: se ejerce en acto y produce."],["Sociedad disciplinaria","Encierro, panoptismo y biopoder para producir cuerpos dóciles."],["Prácticas de sí","Relación reflexiva con uno mismo para transformarse."],["El resto","Exceso inasimilable que mantiene abierta la transformación."]],
+o:"Para citar un “modo de subjetivación” hay que usar el término de Foucault.",d:"Esencialismo y poder solo represivo."},
+{n:"Jacques Derrida",m:"2",i:"Deconstrucción: desmontar los supuestos que dan un origen o centro como fundamento último.",
+c:[["Origen y fundamento","Cuestiona el centro trascendente que garantiza la verdad."],["Oposiciones binarias","Desmonta la jerarquía en pares como individuo/sociedad o estructura/acontecimiento."],["Lógicas de la diferencia","La diferencia no es el negativo de lo idéntico."],["Des-totalización","Quita el efecto de verdad dogmático a textos y teorías."],["Apertura a lo impensable","Saca a la luz silencios y objetos denegados de una disciplina."]],
+o:"",d:"Metafísica de las oposiciones jerarquizadas."},
+{n:"Regina Benevides",m:"2",i:"Criticar la lógica del Uno y del Todo: poner al grupo en el medio entre individuo y sociedad duplica la dicotomía.",
+c:[["Duplicación de la dicotomía","Individuo-grupo y grupo-sociedad repiten la misma antinomia moderna."],["Individuo y subjetivación","El individuo es solo un modo histórico de subjetivación."],["Grupo-dispositivo","Catalizador o grupo-máquina: descompone roles y abre focos de creación."],["Colectivo","Multiplicidad y agenciamientos, más allá de adentro/afuera."],["Tiempo maquínico","Intensidad, cortes y acontecimientos, frente al tiempo cronológico."]],
+o:"El grupo como intermediario es lo que ella critica, no lo que propone. Es el error más frecuente del parcial.",d:"Psicología y sociología tradicionales."},
+{n:"Luis García Fanlo",m:"2",i:"El dispositivo es una red de saber-poder, no una institución aislada.",
+c:[["Dispositivo como red","Discursos, instituciones, leyes y arquitecturas conectados para responder a una urgencia."],["Dispositivo e institución","El dispositivo atraviesa y reconfigura las instituciones (fábrica-prisión)."],["Panóptico y panoptismo","El panóptico es un diseño arquitectónico; el panoptismo es el principio de vigilar sin ser visto."],["Subsunción","El sinóptico (muchos miran a pocos) incorpora al panóptico; ej. Gran Hermano. No reemplaza, ensambla."],["Sujetos sujetados","Producidos por un régimen de verdad."],["Productor y consumidor","Coexisten disciplina (encierro) y control (consumo)."]],
+o:"Dispositivo social (módulo 2) no es dispositivo grupal (módulo 3).",d:"Foucault, Deleuze y Agamben (lo trabaja en tres lecturas)."},
+{n:"René Käes",m:"1 y 2",i:"Los garantes metasociales y metapsíquicos sostienen la subjetivación; su crisis en la modernidad tardía produce sufrimiento.",
+c:[["Garantes metasociales","Mitos, religión, ideologías, autoridad y Estado: dan estabilidad y legitimidad."],["Garantes metapsíquicos","Leyes estructurantes, prohibiciones, alianzas e ideales: marco implícito de la psique."],["Encastre y crisis","Si vacilan los metasociales, se desestabilizan los metapsíquicos: anomia y vacíos de simbolización."],["Contrato narcisista","Asigna lugar y misión en el grupo a cambio de sostener la continuidad. El contenido varía con los garantes."],["Alianzas inconscientes","Cemento psíquico del vínculo. Incluyen el pacto denegativo y el pacto de renuncia pulsional."],["Aparato psíquico grupal","Construcción intermedia que liga psiques individuales y modelos socioculturales."],["Funciones fóricas","Porta-palabra, porta-síntoma, porta-sueño, porta-ideal."]],
+o:"Definir los garantes no alcanza: hay que mostrar el efecto de su caída (ya no se sabe qué transmitir). Las alianzas se nombran pero hay que profundizarlas.",d:"Aulagnier (contrato narcisista)."},
+{n:"Silvia Bleichmar",m:"2",i:"Separar constitución del psiquismo (universal) de producción de subjetividad (socio-histórica).",
+c:[["Constitución del psiquismo","Pulsión, represión, defensas e inconsciente: núcleos duros universales."],["Producción de subjetividad","Contenidos, ideales y roles pautados por cada época."],["Asimetría adulto-niño","Desigualdad originaria de saber y poder; es un universal antropológico."],["Prematuración","El cachorro humano depende del adulto, que lo parasita simbólica y sexualmente."],["Concepto y fantasmática","Las categorías científicas se distinguen de las teorías singulares (Edipo, castración)."],["Depuración de enunciados","Separar lo permanente del psicoanálisis de los recubrimientos ideológicos."]],
+o:"",d:"Los que reducen todo a lo social o todo a lo psíquico."},
+{n:"Paula Sibilia",m:"2",i:"La subjetividad es plástica y se produce según las exigencias de cada época; hoy, al servicio del mercado.",
+c:[["Plasticidad","No hay naturaleza humana fija."],["Extimidad","La intimidad se expone: ser visto y mostrado."],["Prêt-à-porter","Perfiles de consumo modulares reemplazan identidades fijas."],["Del sexo al código genético","El biopoder se desplaza a la biotecnología y las neurociencias."],["Healthism y bodysm","Salud como optimización y autovigilancia."],["Data-surveillance","Control por geolocalización y rastreo de datos."]],
+o:"El DNI, citado en Buzzella, es el ejemplo de identificación analógica.",d:"Modernidad sólida."},
+{n:"Paola Buzzella",m:"2",i:"Se pasa de producir al ciudadano (modernidad, Estado) a producir al consumidor (modernidad tardía, mercado).",
+c:[["Subjetividad ciudadana","Estado-Nación como meta-institución; familia, escuela, fábrica; lazo solidario; firma y DNI."],["Subjetividad consumidora","Sociedad de control; empresario de sí; perfil digital; deudor permanente; Art. 42."],["Vínculos","De los lazos sólidos al “contacteo”: conectividad sin colectividad."],["Plusconformidad y desbordes","Vidas grises frente a adicciones y violencias; ambas cierran el deseo y el futuro."],["Estar a disposición","Coordinar sin certezas, partiendo de “lo que hay”."]],
+o:"Comparar siempre en los ejes de trabajo, vincularse, sentir, consumir y mostrarse. Decir “sujeto”, no “individuo”. No quedarse solo en el ciudadano: hay que mostrar el paso a la modernidad tardía.",d:"Foucault y Deleuze (disciplina y control)."}
+];
+var list=document.getElementById("list"),q=document.getElementById("q"),empty=document.getElementById("empty"),f="all";
+function esc(s){return s.replace(/[&<>]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;"}[c]})}
+function render(){
+var t=q.value.trim().toLowerCase(),h="",k=0;
+A.forEach(function(a){
+var okM=f==="all"||a.m.indexOf(f)>-1;
+var txt=(a.n+" "+a.i+" "+a.c.map(function(x){return x[0]+" "+x[1]}).join(" ")).toLowerCase();
+if(!okM||(t&&txt.indexOf(t)<0))return;k++;
+h+='<details><summary><span class="n">'+esc(a.n)+'</span><span class="t m'+(a.m==="2"?"2":"1")+'">Módulo '+a.m.replace(" y "," y ")+'</span></summary><p class="idea">'+esc(a.i)+'</p><div class="body"><dl>'+a.c.map(function(x){return"<dt>"+esc(x[0])+"</dt><dd>"+esc(x[1])+"</dd>"}).join("")+"</dl>"+(a.o?'<div class="ojo"><b>Ojo:</b> '+esc(a.o)+"</div>":"")+'<p class="disc"><b>Discute con:</b> '+esc(a.d)+"</p></div></details>";
+});
+list.innerHTML=h;empty.hidden=k>0;
+}
+q.addEventListener("input",render);
+document.querySelectorAll("[data-f]").forEach(function(b){b.addEventListener("click",function(){
+f=b.dataset.f;document.querySelectorAll("[data-f]").forEach(function(x){x.setAttribute("aria-pressed",x===b)});render()})});
+var p=document.getElementById("prac");
+p.addEventListener("click",function(){var on=p.getAttribute("aria-pressed")!=="true";p.setAttribute("aria-pressed",on);list.classList.toggle("prac",on)});
+render();
+</script>
+</body>
+</html>

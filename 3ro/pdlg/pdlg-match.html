@@ -1,0 +1,2080 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nudo Conceptual — Autores y Teorías Grupales</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --bg-soft: #1e293b;
+      --card: #182235;
+      --card-hover: #22304a;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #a855f7;
+      --success: #22c55e;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+      --radius: 14px;
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: radial-gradient(circle at top right, #1e1b4b 0%, var(--bg) 45%, #090d16 100%);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.45;
+      padding-bottom: 3rem;
+    }
+
+    /* Header & Stats */
+    header {
+      background: rgba(15, 23, 42, 0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      padding: 0.85rem 1.25rem;
+    }
+
+    .header-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.9rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .logo {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 1.25rem;
+      color: #fff;
+      box-shadow: 0 4px 15px rgba(56, 189, 248, 0.3);
+    }
+
+    .brand h1 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .brand p {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .stats-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .stat-pill {
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 0.35rem 0.8rem;
+      font-size: 0.82rem;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-weight: 600;
+    }
+
+    .stat-pill .val {
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stat-pill.streak .val {
+      color: var(--warning);
+    }
+
+    .stat-pill.rank .val {
+      color: #c084fc;
+    }
+
+    .icon-btn {
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 0.42rem 0.7rem;
+      cursor: pointer;
+      font-size: 0.85rem;
+      transition: 0.2s;
+    }
+
+    .icon-btn:hover {
+      background: var(--card-hover);
+      border-color: var(--accent);
+    }
+
+    /* Navigation Tabs */
+    .nav-wrap {
+      max-width: 1180px;
+      margin: 1.25rem auto 0;
+      padding: 0 1rem;
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      background: rgba(30, 41, 59, 0.55);
+      padding: 0.45rem;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+    }
+
+    .tab-btn {
+      flex: 1 1 150px;
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 0.7rem 1rem;
+      border-radius: 11px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+    }
+
+    .tab-btn:hover {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.2), rgba(168, 85, 247, 0.2));
+      color: #fff;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
+    }
+
+    /* Main Container */
+    main {
+      max-width: 1180px;
+      margin: 1.25rem auto 0;
+      padding: 0 1rem;
+    }
+
+    .panel {
+      display: none;
+      background: rgba(24, 34, 53, 0.82);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 1.4rem;
+      box-shadow: var(--shadow);
+      animation: fadeIn 0.25s ease;
+    }
+
+    .panel.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .panel-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1.2rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .panel-title h2 {
+      font-size: 1.25rem;
+      margin-bottom: 0.2rem;
+    }
+
+    .panel-title p {
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.55rem;
+      align-items: center;
+    }
+
+    select, .btn {
+      background: var(--bg-soft);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.55rem 0.9rem;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #0284c7, #7c3aed);
+      border-color: transparent;
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.12);
+      transform: translateY(-1px);
+    }
+
+    .btn:hover:not(:disabled) {
+      border-color: var(--accent);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* ================= MODE 1: CONECTAR NODOS ================= */
+    .connect-stage {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1fr 120px 1fr;
+      gap: 0.5rem;
+      align-items: stretch;
+      margin: 1rem 0;
+      user-select: none;
+    }
+
+    .connect-col {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      z-index: 2;
+    }
+
+    .connect-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .connect-svg path.wire {
+      fill: none;
+      stroke-width: 3.5;
+      stroke-linecap: round;
+      pointer-events: stroke;
+      cursor: pointer;
+      transition: stroke 0.2s, stroke-width 0.2s;
+    }
+
+    .connect-svg path.wire:hover {
+      stroke-width: 5.5;
+    }
+
+    .node-card {
+      position: relative;
+      background: var(--bg-soft);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      padding: 0.85rem 1rem;
+      cursor: pointer;
+      transition: all 0.18s;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      min-height: 62px;
+    }
+
+    .node-card:hover {
+      background: var(--card-hover);
+      border-color: #64748b;
+    }
+
+    .node-card.selected {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.25);
+    }
+
+    .node-card.correct {
+      border-color: var(--success);
+      background: rgba(34, 197, 94, 0.12);
+    }
+
+    .node-card.wrong {
+      border-color: var(--danger);
+      background: rgba(239, 68, 68, 0.14);
+      animation: shake 0.35s;
+    }
+
+    .node-text {
+      font-size: 0.92rem;
+      font-weight: 500;
+    }
+
+    .node-sub {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 0.15rem;
+    }
+
+    .port {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--bg);
+      border: 3px solid var(--accent);
+      flex-shrink: 0;
+      transition: transform 0.15s;
+    }
+
+    .node-card:hover .port,
+    .node-card.selected .port {
+      transform: scale(1.25);
+      background: var(--accent);
+    }
+
+    .right-col .node-card {
+      flex-direction: row-reverse;
+      text-align: right;
+    }
+
+    .connect-footer {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      margin-top: 1rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border);
+    }
+
+    /* ================= MODE 2: DUELO RAPIDO ================= */
+    .quiz-box {
+      max-width: 780px;
+      margin: 0 auto;
+    }
+
+    .quiz-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.65rem;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .timer-track {
+      height: 8px;
+      background: var(--bg);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 1.25rem;
+      border: 1px solid var(--border);
+    }
+
+    .timer-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, var(--success), var(--accent));
+      transition: width 0.1s linear;
+    }
+
+    .question-card {
+      background: linear-gradient(145deg, #1e293b, #141c2e);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 1.75rem 1.4rem;
+      text-align: center;
+      margin-bottom: 1.2rem;
+    }
+
+    .q-badge {
+      display: inline-block;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.12);
+      padding: 0.25rem 0.7rem;
+      border-radius: 999px;
+      margin-bottom: 0.75rem;
+      font-weight: 700;
+    }
+
+    .q-prompt {
+      font-size: 1.32rem;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 0.6rem;
+    }
+
+    .q-hint {
+      font-size: 0.86rem;
+      color: #c084fc;
+      min-height: 1.3em;
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.8rem;
+    }
+
+    .opt-btn {
+      background: var(--bg-soft);
+      border: 2px solid var(--border);
+      color: var(--text);
+      border-radius: 14px;
+      padding: 1rem;
+      font-size: 0.98rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.18s;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+    }
+
+    .opt-btn:hover:not(:disabled) {
+      border-color: var(--accent);
+      background: var(--card-hover);
+      transform: translateY(-2px);
+    }
+
+    .opt-key {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--bg);
+      display: grid;
+      place-items: center;
+      font-size: 0.8rem;
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+
+    .opt-btn.correct {
+      border-color: var(--success);
+      background: rgba(34, 197, 94, 0.18);
+    }
+
+    .opt-btn.wrong {
+      border-color: var(--danger);
+      background: rgba(239, 68, 68, 0.18);
+    }
+
+    /* ================= MODE 3: CLASIFICADOR ================= */
+    .buckets-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .bucket {
+      background: var(--bg);
+      border: 2px dashed var(--border);
+      border-radius: 16px;
+      padding: 0.9rem;
+      min-height: 210px;
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+      transition: 0.2s;
+    }
+
+    .bucket.drag-over,
+    .bucket.target-ready {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.08);
+    }
+
+    .bucket-header {
+      font-weight: 700;
+      font-size: 0.98rem;
+      padding-bottom: 0.55rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .bucket-count {
+      font-size: 0.75rem;
+      background: var(--bg-soft);
+      padding: 0.15rem 0.5rem;
+      border-radius: 999px;
+      color: var(--muted);
+    }
+
+    .concept-pool {
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      min-height: 85px;
+    }
+
+    .chip {
+      background: var(--bg-soft);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 0.55rem 0.8rem;
+      font-size: 0.85rem;
+      cursor: grab;
+      transition: 0.15s;
+      user-select: none;
+    }
+
+    .chip:hover {
+      border-color: var(--accent);
+    }
+
+    .chip.selected {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.2);
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.25);
+    }
+
+    .chip.correct {
+      border-color: var(--success);
+      background: rgba(34, 197, 94, 0.16);
+    }
+
+    .chip.wrong {
+      border-color: var(--danger);
+      background: rgba(239, 68, 68, 0.16);
+    }
+
+    /* ================= MODE 4: MEMORAMA ================= */
+    .memory-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.8rem;
+      margin-top: 1rem;
+    }
+
+    .mem-card {
+      perspective: 900px;
+      height: 125px;
+      cursor: pointer;
+    }
+
+    .mem-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+      transform-style: preserve-3d;
+    }
+
+    .mem-card.flipped .mem-inner,
+    .mem-card.matched .mem-inner {
+      transform: rotateY(180deg);
+    }
+
+    .mem-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      border-radius: 14px;
+      padding: 0.75rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      border: 2px solid var(--border);
+    }
+
+    .mem-front {
+      background: linear-gradient(135deg, #1e293b, #0f172a);
+      color: var(--accent);
+      font-size: 1.5rem;
+      font-weight: 800;
+    }
+
+    .mem-front small {
+      font-size: 0.7rem;
+      color: var(--muted);
+      font-weight: 500;
+      margin-top: 0.25rem;
+    }
+
+    .mem-back {
+      background: var(--card-hover);
+      transform: rotateY(180deg);
+      font-size: 0.83rem;
+      font-weight: 600;
+      overflow: hidden;
+    }
+
+    .mem-back.is-author {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.2), rgba(168, 85, 247, 0.22));
+      border-color: rgba(56, 189, 248, 0.5);
+      font-size: 0.95rem;
+    }
+
+    .mem-card.matched .mem-back {
+      border-color: var(--success);
+      box-shadow: 0 0 15px rgba(34, 197, 94, 0.25);
+    }
+
+    .mem-type {
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 0.25rem;
+    }
+
+    /* ================= MODE 5: MAPA DE ESTUDIO ================= */
+    .study-search {
+      width: 100%;
+      max-width: 340px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 0.55rem 0.9rem;
+      border-radius: 10px;
+      font-size: 0.9rem;
+    }
+
+    .authors-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+      gap: 1rem;
+    }
+
+    .author-card {
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .author-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .author-name {
+      font-size: 1.08rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .color-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .mastery-bar {
+      height: 6px;
+      background: var(--bg);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .mastery-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--success));
+      transition: width 0.3s;
+    }
+
+    .eje-block {
+      background: rgba(15, 23, 42, 0.55);
+      border-left: 3px solid var(--accent);
+      border-radius: 0 10px 10px 0;
+      padding: 0.6rem 0.8rem;
+    }
+
+    .eje-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: #e2e8f0;
+      margin-bottom: 0.35rem;
+    }
+
+    .eje-list {
+      list-style: none;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .eje-list li {
+      padding-left: 0.9rem;
+      position: relative;
+      margin-bottom: 0.22rem;
+    }
+
+    .eje-list li::before {
+      content: "•";
+      position: absolute;
+      left: 0;
+      color: var(--accent);
+    }
+
+    /* Feedback Banner & Toast */
+    .feedback-bar {
+      margin-top: 0.9rem;
+      padding: 0.8rem 1rem;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 0.92rem;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .feedback-bar.show {
+      display: flex;
+    }
+
+    .feedback-bar.ok {
+      background: rgba(34, 197, 94, 0.15);
+      border: 1px solid rgba(34, 197, 94, 0.45);
+      color: #86efac;
+    }
+
+    .feedback-bar.err {
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      color: #fca5a5;
+    }
+
+    .floating-pts {
+      position: fixed;
+      pointer-events: none;
+      font-weight: 800;
+      font-size: 1.15rem;
+      color: var(--success);
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.8);
+      z-index: 100;
+      animation: floatUp 0.9s ease-out forwards;
+    }
+
+    @keyframes floatUp {
+      0% { opacity: 1; transform: translateY(0) scale(0.9); }
+      100% { opacity: 0; transform: translateY(-45px) scale(1.15); }
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+
+    @media (max-width: 820px) {
+      .connect-stage {
+        grid-template-columns: 1fr 48px 1fr;
+      }
+      .node-card {
+        padding: 0.65rem 0.6rem;
+      }
+      .node-text {
+        font-size: 0.8rem;
+      }
+      .options-grid,
+      .buckets-grid {
+        grid-template-columns: 1fr;
+      }
+      .memory-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    @media (max-width: 520px) {
+      .memory-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <div class="logo">Ψ</div>
+      <div>
+        <h1>Nudo Conceptual</h1>
+        <p>Entrenador interactivo de autores, ejes y dispositivos grupales</p>
+      </div>
+    </div>
+
+    <div class="stats-bar">
+      <div class="stat-pill" title="Puntos acumulados">
+        <span>⭐ Puntos:</span>
+        <span class="val" id="ui-score">0</span>
+      </div>
+      <div class="stat-pill streak" title="Racha actual / Récord">
+        <span>🔥 Racha:</span>
+        <span class="val" id="ui-streak">0</span>
+      </div>
+      <div class="stat-pill rank" title="Rango según tu puntuación">
+        <span>🎓</span>
+        <span class="val" id="ui-rank">Observador</span>
+      </div>
+      <button class="icon-btn" id="btn-sound" title="Activar/Silenciar sonidos">🔊</button>
+      <button class="icon-btn" id="btn-reset" title="Reiniciar estadísticas">↺</button>
+    </div>
+  </div>
+</header>
+
+<div class="nav-wrap">
+  <nav class="tabs" role="tablist">
+    <button class="tab-btn active" data-tab="connect">🔗 Conectar Nodos</button>
+    <button class="tab-btn" data-tab="quiz">⚡ Duelo Rápido</button>
+    <button class="tab-btn" data-tab="sort">🗂️ Clasificador</button>
+    <button class="tab-btn" data-tab="memory">🧠 Memorama</button>
+    <button class="tab-btn" data-tab="study">📖 Mapa de Estudio</button>
+  </nav>
+</div>
+
+<main>
+  <!-- 1. CONECTAR NODOS -->
+  <section id="panel-connect" class="panel active">
+    <div class="panel-header">
+      <div class="panel-title">
+        <h2>Conectar Nodos</h2>
+        <p>Haz clic en un nodo izquierdo y luego en su par derecho (o arrastra entre puntos) para trazar la red.</p>
+      </div>
+      <div class="controls">
+        <select id="connect-mode">
+          <option value="author-concept">Autor ↔ Concepto específico</option>
+          <option value="author-eje">Autor ↔ Eje temático</option>
+          <option value="eje-concept">Eje temático ↔ Concepto</option>
+        </select>
+        <button class="btn" id="connect-new">↻ Nueva Ronda</button>
+      </div>
+    </div>
+
+    <div class="connect-stage" id="connect-stage">
+      <svg class="connect-svg" id="connect-svg"></svg>
+      <div class="connect-col left-col" id="connect-left"></div>
+      <div></div>
+      <div class="connect-col right-col" id="connect-right"></div>
+    </div>
+
+    <div class="feedback-bar" id="connect-feedback"></div>
+
+    <div class="connect-footer">
+      <span style="font-size:0.84rem;color:var(--muted);">💡 Tip: Haz clic sobre un cable conectado para desconectarlo.</span>
+      <div class="controls">
+        <button class="btn" id="connect-clear">Limpiar cables</button>
+        <button class="btn btn-primary" id="connect-check">Comprobar Conexiones</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. DUELO RAPIDO -->
+  <section id="panel-quiz" class="panel">
+    <div class="panel-header">
+      <div class="panel-title">
+        <h2>Duelo Rápido</h2>
+        <p>Identifica a qué autor pertenece cada concepto antes de que termine el tiempo.</p>
+      </div>
+      <div class="controls">
+        <select id="quiz-speed">
+          <option value="15">Modo Desafío (15s)</option>
+          <option value="0">Modo Zen (Sin límite)</option>
+        </select>
+        <button class="btn btn-primary" id="quiz-start">▶ Iniciar Partida (10 preguntas)</button>
+      </div>
+    </div>
+
+    <div class="quiz-box" id="quiz-area">
+      <div class="quiz-meta">
+        <span id="quiz-progress">Pregunta 0 / 10</span>
+        <span id="quiz-mult">Multiplicador: x1</span>
+      </div>
+      <div class="timer-track"><div class="timer-fill" id="quiz-timer-bar"></div></div>
+
+      <div class="question-card">
+        <div class="q-badge" id="quiz-badge">Listo para empezar</div>
+        <div class="q-prompt" id="quiz-prompt">Presiona "Iniciar Partida" para poner a prueba tu lectura.</div>
+        <div class="q-hint" id="quiz-hint"></div>
+      </div>
+
+      <div style="display:flex;justify-content:flex-end;margin-bottom:0.8rem;">
+        <button class="btn" id="quiz-btn-hint" disabled>💡 Pista (revela eje temático)</button>
+      </div>
+
+      <div class="options-grid" id="quiz-options"></div>
+      <div class="feedback-bar" id="quiz-feedback"></div>
+    </div>
+  </section>
+
+  <!-- 3. CLASIFICADOR -->
+  <section id="panel-sort" class="panel">
+    <div class="panel-header">
+      <div class="panel-title">
+        <h2>Clasificador de Campo</h2>
+        <p>Arrastra cada concepto al autor correspondiente (o haz clic en un concepto y luego en el recuadro del autor).</p>
+      </div>
+      <div class="controls">
+        <button class="btn" id="sort-new">↻ Cambiar 3 Autores</button>
+        <button class="btn btn-primary" id="sort-check">Comprobar Clasificación</button>
+      </div>
+    </div>
+
+    <div class="buckets-grid" id="sort-buckets"></div>
+    <p style="font-size:0.85rem;color:var(--muted);margin-bottom:0.5rem;">Conceptos por ubicar:</p>
+    <div class="concept-pool" id="sort-pool"></div>
+    <div class="feedback-bar" id="sort-feedback"></div>
+  </section>
+
+  <!-- 4. MEMORAMA -->
+  <section id="panel-memory" class="panel">
+    <div class="panel-header">
+      <div class="panel-title">
+        <h2>Memorama Teórico</h2>
+        <p>Encuentra los pares entre cada autor y su concepto o eje clave.</p>
+      </div>
+      <div class="controls">
+        <span id="mem-stats" style="font-size:0.88rem;color:var(--muted);margin-right:0.5rem;">Intentos: 0 | Pares: 0/6</span>
+        <select id="mem-size">
+          <option value="6">6 Pares (12 cartas)</option>
+          <option value="8">8 Pares (16 cartas)</option>
+        </select>
+        <button class="btn btn-primary" id="mem-new">↻ Nuevo Tablero</button>
+      </div>
+    </div>
+
+    <div class="memory-grid" id="memory-grid"></div>
+    <div class="feedback-bar" id="mem-feedback"></div>
+  </section>
+
+  <!-- 5. MAPA DE ESTUDIO -->
+  <section id="panel-study" class="panel">
+    <div class="panel-header">
+      <div class="panel-title">
+        <h2>Mapa de Estudio y Dominio</h2>
+        <p>Consulta la red completa de autores. Tu barra de dominio sube con cada acierto en los juegos.</p>
+      </div>
+      <div class="controls">
+        <input type="search" class="study-search" id="study-search" placeholder="🔍 Buscar autor, eje o concepto..." />
+      </div>
+    </div>
+
+    <div class="authors-grid" id="study-grid"></div>
+  </section>
+</main>
+
+<script>
+// ==================== BASE DE DATOS CONCEPTUAL ====================
+const DATA = [
+  {
+    id: "fernandez",
+    author: "Ana María Fernández",
+    color: "#38bdf8",
+    ejes: [
+      {
+        title: "Campo grupal y momentos epistémicos",
+        concepts: [
+          "Campo de problemáticas multidimensional y complejo",
+          "Análisis genealógico de saberes y prácticas",
+          "Tres momentos epistémicos de legalidades grupales"
+        ]
+      },
+      {
+        title: "Dispositivos grupales",
+        concepts: [
+          "Dispositivo como artificio estratégico",
+          "Connotación escénica (mirada, palabra, espacialidad)",
+          "Elementos (pedido, encuadre, consignas, objetivos)",
+          "Función del coordinador y el encuadre"
+        ]
+      },
+      {
+        title: "Crítica a la lectura tradicional",
+        concepts: [
+          "Cultura psi y eliminación de diversidad",
+          "Doble deslizamiento (violencia a discursos y teoría)",
+          "Interpretación placage y reduccionismo"
+        ]
+      },
+      {
+        title: "Lógicas colectivas y multiplicación dramática",
+        concepts: [
+          "Multiplicación dramática (sucesión de escenas)",
+          "Dimensión de representación (sentido único)",
+          "Dimensión de multiplicidad (agenciamientos)",
+          "Dimensión de cuerpos, silencios y afectaciones"
+        ]
+      },
+      {
+        title: "Nudo grupal y significaciones imaginarias",
+        concepts: [
+          "Número numerable de personas y cuerpos discernibles",
+          "Resonancia fantasmática estructural",
+          "Significaciones imaginarias (ilusiones, mitos, utopías)"
+        ]
+      }
+    ]
+  },
+  {
+    id: "kaes",
+    author: "René Kaës",
+    color: "#a855f7",
+    ejes: [
+      {
+        title: "Aparato psíquico grupal",
+        concepts: [
+          "Enfoque pluridimensional y autonomía relativa",
+          "Sujeto dividido (cadena intersubjetiva e individu)"
+        ]
+      },
+      {
+        title: "Formaciones y alianzas inconscientes",
+        concepts: [
+          "Formaciones intermediarias psíquicas",
+          "Contrato narcisista de inserción",
+          "Pacto de negación contra lo negativo",
+          "Alianzas inconscientes (base, estructurantes, defensivas)"
+        ]
+      },
+      {
+        title: "Garantes metapsíquicos y metasociales",
+        concepts: [
+          "Garantes metapsíquicos (leyes, prohibiciones, alianzas)",
+          "Garantes metasociales (mitos, ideologías, instituciones)",
+          "Crisis de garantes y malestar moderno"
+        ]
+      }
+    ]
+  },
+  {
+    id: "anzieu",
+    author: "Didier Anzieu",
+    color: "#ec4899",
+    ejes: [
+      {
+        title: "Ilusión grupal",
+        concepts: [
+          "Amenaza de fragmentación y angustia",
+          "Realidad imaginaria y defensa",
+          "Estado psíquico de euforia y fusión",
+          "Triple regresión (cronológica, tópica, formal)"
+        ]
+      },
+      {
+        title: "Resonancia y yo ideal",
+        concepts: [
+          "Resonancia fantasmática individual",
+          "Yo ideal común y omnipotencia narcisista",
+          "Desilusión grupal y fantasía de rotura"
+        ]
+      }
+    ]
+  },
+  {
+    id: "bernard",
+    author: "Marcos Bernard",
+    color: "#f59e0b",
+    ejes: [
+      {
+        title: "Polo técnico y polo imaginario",
+        concepts: [
+          "Polo técnico (tarea manifiesta y proceso secundario)",
+          "Polo imaginario (fantasías y proceso primario)",
+          "Tensión permanente entre realidad e imaginario"
+        ]
+      },
+      {
+        title: "Dramática y transferencia",
+        concepts: [
+          "Dramática como puesta en escena fantasmática",
+          "Transferencia como recreación en el vínculo",
+          "Etapas (transferencia horizontal y vertical)",
+          "Analista como sujeto supuesto saber"
+        ]
+      }
+    ]
+  },
+  {
+    id: "bion",
+    author: "Wilfred Bion",
+    color: "#10b981",
+    ejes: [
+      {
+        title: "Mentalidad grupal",
+        concepts: [
+          "Grupo de trabajo (procesos secundarios)",
+          "Supuestos básicos (dependencia, ataque-fuga, emparejamiento)"
+        ]
+      }
+    ]
+  },
+  {
+    id: "bleger",
+    author: "José Bleger",
+    color: "#06b6d4",
+    ejes: [
+      {
+        title: "Niveles de sociabilidad y pertenencia",
+        concepts: [
+          "Sociabilidad sincrética (no discriminación)",
+          "Sociabilidad por interacción (trabajo común)",
+          "Pertenencia sincrética (identificaciones primarias)",
+          "Pertenencia discreta (capacidad crítica)"
+        ]
+      }
+    ]
+  },
+  {
+    id: "Acuña",
+    author: "J. Acuña",
+    color: "#f43f5e",
+    ejes: [
+      {
+        title: "Teoría de las fantasías",
+        concepts: [
+          "Fantasía como guión de deseo inconsciente",
+          "Apuntalamiento de la pulsión en lo biológico",
+          "Fantasías originarias (fusionales y protofantasías)",
+          "Fantasías de los orígenes (escena primaria, seducción, castración)",
+          "Fantasías secundarias (edípicas e intrasubjetivas)"
+        ]
+      }
+    ]
+  },
+  {
+    id: "salazar",
+    author: "Claudia Salazar Villava",
+    color: "#8b5cf6",
+    ejes: [
+      {
+        title: "Dispositivos de investigación-intervención",
+        concepts: [
+          "Dispositivos indefinidos y en apertura",
+          "Máquinas para hacer ver (operación imaginaria)",
+          "Consideraciones de construcción (estrategia, imprevisto)"
+        ]
+      }
+    ]
+  },
+  {
+    id: "remedi",
+    author: "Eduardo Remedi",
+    color: "#eab308",
+    ejes: [
+      {
+        title: "Intervención educativa",
+        concepts: [
+          "Tensión entre lo instituido y lo instituyente",
+          "Experiencia situada y negociación de significados",
+          "Modulación de la demanda y demora del pedido"
+        ]
+      }
+    ]
+  },
+  {
+    id: "edelman",
+    author: "L. Edelman y L. Kordon",
+    color: "#14b8a6",
+    ejes: [
+      {
+        title: "Intervenciones del coordinador",
+        concepts: [
+          "Construcción común teórica y transferencial",
+          "Estimulación de comunicación en red",
+          "Criterios (urgencia, escena, obstáculo)"
+        ]
+      }
+    ]
+  },
+  {
+    id: "borakievich",
+    author: "S. Borakievich y C. Cabrera",
+    color: "#fb923c",
+    ejes: [
+      {
+        title: "Problematización recursiva",
+        concepts: [
+          "Operaciones de lectura (distinción y puntuación)",
+          "Indagación de implicaciones subjetivas"
+        ]
+      }
+    ]
+  }
+];
+
+// Flat helpers
+const ALL_CONCEPTS = [];
+const ALL_EJES = [];
+DATA.forEach(a => {
+  a.ejes.forEach((e, eIdx) => {
+    const ejeId = `${a.id}__${eIdx}`;
+    ALL_EJES.push({ ejeId, authorId: a.id, author: a.author, color: a.color, title: e.title, concepts: e.concepts });
+    e.concepts.forEach(c => {
+      ALL_CONCEPTS.push({ authorId: a.id, author: a.author, color: a.color, eje: e.title, ejeId, text: c });
+    });
+  });
+});
+
+// ==================== AUDIO & ESTADO GLOBAL ====================
+const STORAGE_KEY = "nudo_conceptual_stats_v1";
+let state = {
+  score: 0,
+  streak: 0,
+  bestStreak: 0,
+  sound: true,
+  mastery: {} // authorId: { ok, total }
+};
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) state = { ...state, ...JSON.parse(raw) };
+  } catch (e) {}
+}
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+}
+
+let audioCtx = null;
+function playTone(freq, dur = 0.11, type = "sine", vol = 0.08) {
+  if (!state.sound) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+    gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + dur);
+  } catch (e) {}
+}
+function sfxOk() { playTone(523.25, 0.09, "triangle"); setTimeout(() => playTone(659.25, 0.14, "triangle"), 70); }
+function sfxErr() { playTone(220, 0.15, "sawtooth", 0.06); setTimeout(() => playTone(180, 0.2, "sawtooth", 0.06), 90); }
+function sfxWin() { [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => playTone(f, 0.15, "triangle"), i * 75)); }
+function sfxClick() { playTone(420, 0.04, "sine", 0.04); }
+
+function getRank(pts) {
+  if (pts >= 2500) return "Garante Metapsíquico";
+  if (pts >= 1500) return "Maestro de la Multiplicidad";
+  if (pts >= 800) return "Analista de Dispositivos";
+  if (pts >= 300) return "Cartógrafo Grupal";
+  return "Observador";
+}
+
+function updateHeaderUI() {
+  document.getElementById("ui-score").textContent = state.score;
+  document.getElementById("ui-streak").textContent = state.streak;
+  document.getElementById("ui-rank").textContent = getRank(state.score);
+  document.getElementById("btn-sound").textContent = state.sound ? "🔊" : "🔇";
+}
+
+function recordResult(authorId, isCorrect, pts = 0, anchorEl = null) {
+  if (!state.mastery[authorId]) state.mastery[authorId] = { ok: 0, total: 0 };
+  state.mastery[authorId].total += 1;
+  if (isCorrect) {
+    state.mastery[authorId].ok += 1;
+    state.streak += 1;
+    if (state.streak > state.bestStreak) state.bestStreak = state.streak;
+    state.score += pts;
+    if (pts > 0 && anchorEl) spawnFloatingPts(`+${pts}`, anchorEl);
+  } else {
+    state.streak = 0;
+  }
+  saveState();
+  updateHeaderUI();
+  renderStudy();
+}
+
+function spawnFloatingPts(text, el) {
+  const rect = el.getBoundingClientRect();
+  const div = document.createElement("div");
+  div.className = "floating-pts";
+  div.textContent = text;
+  div.style.left = `${rect.left + rect.width / 2 - 15}px`;
+  div.style.top = `${rect.top + window.scrollY - 10}px`;
+  document.body.appendChild(div);
+  setTimeout(() => div.remove(), 950);
+}
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function pickRandom(arr) {
+  return arr[Math.floor(Math.random() * arr.length)];
+}
+
+// ==================== NAVEGACIÓN DE PESTAÑAS ====================
+document.querySelectorAll(".tab-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    sfxClick();
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+    btn.classList.add("active");
+    document.getElementById(`panel-${btn.dataset.tab}`).classList.add("active");
+    if (btn.dataset.tab === "connect") setTimeout(drawWires, 30);
+  });
+});
+
+document.getElementById("btn-sound").addEventListener("click", () => {
+  state.sound = !state.sound;
+  saveState();
+  updateHeaderUI();
+});
+
+document.getElementById("btn-reset").addEventListener("click", () => {
+  if (confirm("¿Reiniciar tus puntos, rachas y progreso de dominio?")) {
+    state = { score: 0, streak: 0, bestStreak: 0, sound: state.sound, mastery: {} };
+    saveState();
+    updateHeaderUI();
+    renderStudy();
+  }
+});
+
+// ==================== MODO 1: CONECTAR NODOS ====================
+const WIRE_COLORS = ["#38bdf8", "#a855f7", "#f59e0b", "#10b981", "#ec4899"];
+let connectData = { pairs: [], links: {}, selectedLeft: null, checked: false };
+
+function initConnectRound() {
+  const mode = document.getElementById("connect-mode").value;
+  const count = 5;
+  let pairs = [];
+
+  if (mode === "author-concept") {
+    const chosenAuthors = shuffle(DATA).slice(0, count);
+    pairs = chosenAuthors.map((a, idx) => {
+      const eje = pickRandom(a.ejes);
+      const concept = pickRandom(eje.concepts);
+      return {
+        pairId: `p${idx}`,
+        authorId: a.id,
+        leftLabel: a.author,
+        leftSub: "Autor/a",
+        rightLabel: concept,
+        rightSub: "",
+        color: WIRE_COLORS[idx % WIRE_COLORS.length]
+      };
+    });
+  } else if (mode === "author-eje") {
+    const chosenAuthors = shuffle(DATA).slice(0, count);
+    pairs = chosenAuthors.map((a, idx) => {
+      const eje = pickRandom(a.ejes);
+      return {
+        pairId: `p${idx}`,
+        authorId: a.id,
+        leftLabel: a.author,
+        leftSub: "Autor/a",
+        rightLabel: eje.title,
+        rightSub: "Eje temático",
+        color: WIRE_COLORS[idx % WIRE_COLORS.length]
+      };
+    });
+  } else {
+    const chosenEjes = shuffle(ALL_EJES).slice(0, count);
+    pairs = chosenEjes.map((e, idx) => ({
+      pairId: `p${idx}`,
+      authorId: e.authorId,
+      leftLabel: e.title,
+      leftSub: e.author,
+      rightLabel: pickRandom(e.concepts),
+      rightSub: "",
+      color: WIRE_COLORS[idx % WIRE_COLORS.length]
+    }));
+  }
+
+  connectData = { pairs, links: {}, selectedLeft: null, checked: false };
+  renderConnectBoard();
+  hideFeedback("connect-feedback");
+}
+
+function renderConnectBoard() {
+  const leftCol = document.getElementById("connect-left");
+  const rightCol = document.getElementById("connect-right");
+  leftCol.innerHTML = "";
+  rightCol.innerHTML = "";
+
+  const leftItems = shuffle(connectData.pairs);
+  const rightItems = shuffle(connectData.pairs);
+
+  leftItems.forEach(p => {
+    const el = document.createElement("div");
+    el.className = "node-card";
+    el.dataset.side = "left";
+    el.dataset.id = p.pairId;
+    el.innerHTML = `
+      <div>
+        <span class="node-text">${p.leftLabel}</span>
+        ${p.leftSub ? `<span class="node-sub">${p.leftSub}</span>` : ""}
+      </div>
+      <div class="port"></div>
+    `;
+    el.addEventListener("click", () => handleNodeClick("left", p.pairId));
+    leftCol.appendChild(el);
+  });
+
+  rightItems.forEach(p => {
+    const el = document.createElement("div");
+    el.className = "node-card";
+    el.dataset.side = "right";
+    el.dataset.id = p.pairId;
+    el.innerHTML = `
+      <div>
+        <span class="node-text">${p.rightLabel}</span>
+        ${p.rightSub ? `<span class="node-sub">${p.rightSub}</span>` : ""}
+      </div>
+      <div class="port"></div>
+    `;
+    el.addEventListener("click", () => handleNodeClick("right", p.pairId));
+    rightCol.appendChild(el);
+  });
+
+  drawWires();
+}
+
+function handleNodeClick(side, id) {
+  if (connectData.checked) return;
+  sfxClick();
+
+  if (side === "left") {
+    if (connectData.selectedLeft === id) {
+      connectData.selectedLeft = null;
+    } else {
+      connectData.selectedLeft = id;
+    }
+  } else {
+    if (connectData.selectedLeft) {
+      // Remove any existing link pointing to this right node
+      for (const [lId, rId] of Object.entries(connectData.links)) {
+        if (rId === id) delete connectData.links[lId];
+      }
+      connectData.links[connectData.selectedLeft] = id;
+      connectData.selectedLeft = null;
+    } else {
+      // Click on already linked right node removes its link
+      for (const [lId, rId] of Object.entries(connectData.links)) {
+        if (rId === id) delete connectData.links[lId];
+      }
+    }
+  }
+
+  document.querySelectorAll("#connect-left .node-card").forEach(el => {
+    el.classList.toggle("selected", el.dataset.id === connectData.selectedLeft);
+  });
+  drawWires();
+}
+
+function drawWires() {
+  const stage = document.getElementById("connect-stage");
+  const svg = document.getElementById("connect-svg");
+  if (!stage || stage.offsetParent === null) return;
+
+  const sRect = stage.getBoundingClientRect();
+  svg.innerHTML = "";
+
+  Object.entries(connectData.links).forEach(([leftId, rightId]) => {
+    const leftEl = stage.querySelector(`.left-col .node-card[data-id="${leftId}"] .port`);
+    const rightEl = stage.querySelector(`.right-col .node-card[data-id="${rightId}"] .port`);
+    if (!leftEl || !rightEl) return;
+
+    const lR = leftEl.getBoundingClientRect();
+    const rR = rightEl.getBoundingClientRect();
+    const x1 = lR.left + lR.width / 2 - sRect.left;
+    const y1 = lR.top + lR.height / 2 - sRect.top;
+    const x2 = rR.left + rR.width / 2 - sRect.left;
+    const y2 = rR.top + rR.height / 2 - sRect.top;
+    const dx = Math.abs(x2 - x1) * 0.52;
+
+    const pair = connectData.pairs.find(p => p.pairId === leftId);
+    let color = pair ? pair.color : "#38bdf8";
+    if (connectData.checked) {
+      color = leftId === rightId ? "#22c55e" : "#ef4444";
+    }
+
+    const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    path.setAttribute("d", `M ${x1} ${y1} C ${x1 + dx} ${y1}, ${x2 - dx} ${y2}, ${x2} ${y2}`);
+    path.setAttribute("class", "wire");
+    path.setAttribute("stroke", color);
+    path.addEventListener("click", () => {
+      if (connectData.checked) return;
+      delete connectData.links[leftId];
+      sfxClick();
+      drawWires();
+    });
+    svg.appendChild(path);
+  });
+}
+
+window.addEventListener("resize", drawWires);
+
+document.getElementById("connect-mode").addEventListener("change", initConnectRound);
+document.getElementById("connect-new").addEventListener("click", initConnectRound);
+document.getElementById("connect-clear").addEventListener("click", () => {
+  if (connectData.checked) return;
+  connectData.links = {};
+  connectData.selectedLeft = null;
+  document.querySelectorAll("#connect-left .node-card").forEach(el => el.classList.remove("selected"));
+  drawWires();
+});
+
+document.getElementById("connect-check").addEventListener("click", () => {
+  const total = connectData.pairs.length;
+  const linkedCount = Object.keys(connectData.links).length;
+  if (linkedCount < total) {
+    showFeedback("connect-feedback", `Conecta los ${total} pares antes de comprobar (llevas ${linkedCount}/${total}).`, false);
+    return;
+  }
+
+  connectData.checked = true;
+  let hits = 0;
+  connectData.pairs.forEach(p => {
+    const rightId = connectData.links[p.pairId];
+    const ok = rightId === p.pairId;
+    if (ok) hits++;
+    const lNode = document.querySelector(`#connect-left .node-card[data-id="${p.pairId}"]`);
+    const rNode = document.querySelector(`#connect-right .node-card[data-id="${rightId}"]`);
+    lNode.classList.remove("selected");
+    lNode.classList.add(ok ? "correct" : "wrong");
+    rNode.classList.add(ok ? "correct" : "wrong");
+    recordResult(p.authorId, ok, ok ? 25 : 0, ok ? lNode : null);
+  });
+
+  drawWires();
+  if (hits === total) {
+    sfxWin();
+    state.score += 35; // bonus pleno
+    saveState();
+    updateHeaderUI();
+    showFeedback("connect-feedback", `¡Conexión perfecta (${hits}/${total})! +35 pts bonus de red intacta.`, true);
+  } else {
+    sfxErr();
+    showFeedback("connect-feedback", `Acertaste ${hits} de ${total} conexiones. Los cables rojos señalan los cruces incorrectos.`, false);
+  }
+});
+
+// ==================== MODO 2: DUELO RÁPIDO ====================
+let quizState = {
+  active: false,
+  questions: [],
+  idx: 0,
+  hits: 0,
+  timer: null,
+  timeLeft: 15,
+  maxTime: 15,
+  hintUsed: false,
+  locked: false
+};
+
+document.getElementById("quiz-start").addEventListener("click", startQuiz);
+
+function startQuiz() {
+  const pool = shuffle(ALL_CONCEPTS).slice(0, 10);
+  const maxTime = parseInt(document.getElementById("quiz-speed").value, 10);
+  quizState = {
+    active: true,
+    questions: pool,
+    idx: 0,
+    hits: 0,
+    timer: null,
+    timeLeft: maxTime,
+    maxTime,
+    hintUsed: false,
+    locked: false
+  };
+  hideFeedback("quiz-feedback");
+  loadQuizQuestion();
+}
+
+function loadQuizQuestion() {
+  clearInterval(quizState.timer);
+  if (quizState.idx >= quizState.questions.length) {
+    finishQuiz();
+    return;
+  }
+
+  const q = quizState.questions[quizState.idx];
+  quizState.hintUsed = false;
+  quizState.locked = false;
+
+  const mult = Math.min(5, 1 + Math.floor(state.streak / 3));
+  document.getElementById("quiz-progress").textContent = `Pregunta ${quizState.idx + 1} / ${quizState.questions.length}`;
+  document.getElementById("quiz-mult").textContent = `Multiplicador: x${mult}`;
+  document.getElementById("quiz-badge").textContent = "¿De quién es este concepto?";
+  document.getElementById("quiz-prompt").textContent = q.text;
+  document.getElementById("quiz-hint").textContent = "";
+  document.getElementById("quiz-btn-hint").disabled = false;
+  hideFeedback("quiz-feedback");
+
+  // 4 author options
+  const distractors = shuffle(DATA.filter(a => a.id !== q.authorId)).slice(0, 3);
+  const correctAuthor = DATA.find(a => a.id === q.authorId);
+  const options = shuffle([correctAuthor, ...distractors]);
+
+  const optContainer = document.getElementById("quiz-options");
+  optContainer.innerHTML = "";
+  const letters = ["A", "B", "C", "D"];
+  options.forEach((opt, i) => {
+    const btn = document.createElement("button");
+    btn.className = "opt-btn";
+    btn.dataset.id = opt.id;
+    btn.innerHTML = `<span class="opt-key">${letters[i]}</span><span>${opt.author}</span>`;
+    btn.addEventListener("click", () => answerQuiz(opt.id, btn));
+    optContainer.appendChild(btn);
+  });
+
+  const bar = document.getElementById("quiz-timer-bar");
+  if (quizState.maxTime > 0) {
+    quizState.timeLeft = quizState.maxTime;
+    bar.style.width = "100%";
+    quizState.timer = setInterval(() => {
+      quizState.timeLeft -= 0.1;
+      const pct = Math.max(0, (quizState.timeLeft / quizState.maxTime) * 100);
+      bar.style.width = `${pct}%`;
+      if (quizState.timeLeft <= 0) {
+        clearInterval(quizState.timer);
+        answerQuiz(null, null);
+      }
+    }, 100);
+  } else {
+    bar.style.width = "100%";
+  }
+}
+
+document.getElementById("quiz-btn-hint").addEventListener("click", () => {
+  if (!quizState.active || quizState.locked || quizState.hintUsed) return;
+  quizState.hintUsed = true;
+  const q = quizState.questions[quizState.idx];
+  document.getElementById("quiz-hint").textContent = `Eje temático: ${q.eje}`;
+  document.getElementById("quiz-btn-hint").disabled = true;
+  sfxClick();
+});
+
+function answerQuiz(chosenId, btnEl) {
+  if (quizState.locked) return;
+  quizState.locked = true;
+  clearInterval(quizState.timer);
+
+  const q = quizState.questions[quizState.idx];
+  const isOk = chosenId === q.authorId;
+
+  document.querySelectorAll("#quiz-options .opt-btn").forEach(b => {
+    b.disabled = true;
+    if (b.dataset.id === q.authorId) b.classList.add("correct");
+    else if (b === btnEl && !isOk) b.classList.add("wrong");
+  });
+
+  const mult = Math.min(5, 1 + Math.floor(state.streak / 3));
+  const basePts = quizState.hintUsed ? 15 : 30;
+  const speedBonus = quizState.maxTime > 0 ? Math.round(quizState.timeLeft) : 5;
+  const totalPts = isOk ? (basePts + speedBonus) * mult : 0;
+
+  if (isOk) {
+    quizState.hits++;
+    sfxOk();
+    showFeedback("quiz-feedback", `¡Correcto! (${q.author} — ${q.eje}) +${totalPts} pts.`, true);
+  } else {
+    sfxErr();
+    const reason = chosenId === null ? "⏱️ Se acabó el tiempo." : "Incorrecto.";
+    showFeedback("quiz-feedback", `${reason} Pertenecía a ${q.author} (${q.eje}).`, false);
+  }
+
+  recordResult(q.authorId, isOk, totalPts, btnEl || document.getElementById("quiz-prompt"));
+
+  setTimeout(() => {
+    quizState.idx++;
+    loadQuizQuestion();
+  }, 1450);
+}
+
+function finishQuiz() {
+  quizState.active = false;
+  document.getElementById("quiz-btn-hint").disabled = true;
+  document.getElementById("quiz-badge").textContent = "Partida Finalizada";
+  document.getElementById("quiz-prompt").textContent = `Acertaste ${quizState.hits} de ${quizState.questions.length} conceptos.`;
+  document.getElementById("quiz-hint").textContent = quizState.hits >= 8 ? "¡Dominio sobresaliente del campo grupal!" : "Sigue practicando para fortalecer la red.";
+  document.getElementById("quiz-options").innerHTML = "";
+  if (quizState.hits >= 8) sfxWin();
+}
+
+// ==================== MODO 3: CLASIFICADOR ====================
+let sortData = { authors: [], chips: [], selectedChipId: null, checked: false };
+
+function initSortRound() {
+  // Prefer authors with at least 2 concepts (all of them have >=2)
+  const chosen = shuffle(DATA).slice(0, 3);
+  const chips = [];
+  chosen.forEach(a => {
+    const authorConcepts = shuffle(ALL_CONCEPTS.filter(c => c.authorId === a.id)).slice(0, 3);
+    authorConcepts.forEach((c, idx) => {
+      chips.push({
+        chipId: `${a.id}_${idx}`,
+        authorId: a.id,
+        text: c.text,
+        eje: c.eje,
+        placedIn: null
+      });
+    });
+  });
+
+  sortData = { authors: chosen, chips: shuffle(chips), selectedChipId: null, checked: false };
+  renderSortBoard();
+  hideFeedback("sort-feedback");
+}
+
+function renderSortBoard() {
+  const bucketsEl = document.getElementById("sort-buckets");
+  const poolEl = document.getElementById("sort-pool");
+  bucketsEl.innerHTML = "";
+  poolEl.innerHTML = "";
+
+  sortData.authors.forEach(a => {
+    const bucket = document.createElement("div");
+    bucket.className = "bucket";
+    bucket.dataset.authorId = a.id;
+
+    const assigned = sortData.chips.filter(c => c.placedIn === a.id);
+    bucket.innerHTML = `
+      <div class="bucket-header">
+        <span style="display:flex;align-items:center;gap:0.45rem;">
+          <span class="color-dot" style="background:${a.color}"></span>${a.author}
+        </span>
+        <span class="bucket-count">${assigned.length}</span>
+      </div>
+    `;
+
+    assigned.forEach(c => bucket.appendChild(createChipEl(c)));
+
+    // Drag & Drop events
+    bucket.addEventListener("dragover", e => {
+      e.preventDefault();
+      if (!sortData.checked) bucket.classList.add("drag-over");
+    });
+    bucket.addEventListener("dragleave", () => bucket.classList.remove("drag-over"));
+    bucket.addEventListener("drop", e => {
+      e.preventDefault();
+      bucket.classList.remove("drag-over");
+      if (sortData.checked) return;
+      const chipId = e.dataTransfer.getData("text/plain");
+      moveChip(chipId, a.id);
+    });
+
+    // Click to place selected chip
+    bucket.addEventListener("click", e => {
+      if (sortData.checked || e.target.classList.contains("chip")) return;
+      if (sortData.selectedChipId) {
+        moveChip(sortData.selectedChipId, a.id);
+        sortData.selectedChipId = null;
+      }
+    });
+
+    bucketsEl.appendChild(bucket);
+  });
+
+  // Pool drag & click back
+  sortData.chips.filter(c => c.placedIn === null).forEach(c => {
+    poolEl.appendChild(createChipEl(c));
+  });
+
+  poolEl.ondragover = e => e.preventDefault();
+  poolEl.ondrop = e => {
+    e.preventDefault();
+    if (sortData.checked) return;
+    moveChip(e.dataTransfer.getData("text/plain"), null);
+  };
+}
+
+function createChipEl(c) {
+  const el = document.createElement("div");
+  el.className = "chip";
+  if (sortData.selectedChipId === c.chipId) el.classList.add("selected");
+  if (sortData.checked) {
+    el.classList.add(c.placedIn === c.authorId ? "correct" : "wrong");
+  }
+  el.textContent = c.text;
+  el.draggable = !sortData.checked;
+
+  el.addEventListener("dragstart", e => {
+    e.dataTransfer.setData("text/plain", c.chipId);
+  });
+
+  el.addEventListener("click", e => {
+    e.stopPropagation();
+    if (sortData.checked) return;
+    sfxClick();
+    if (c.placedIn !== null && sortData.selectedChipId !== c.chipId) {
+      // If already in a bucket and nothing selected, select it or return to pool on double click
+      sortData.selectedChipId = c.chipId;
+    } else if (sortData.selectedChipId === c.chipId) {
+      if (c.placedIn !== null) moveChip(c.chipId, null);
+      sortData.selectedChipId = null;
+    } else {
+      sortData.selectedChipId = c.chipId;
+    }
+    renderSortBoard();
+  });
+
+  return el;
+}
+
+function moveChip(chipId, targetAuthorId) {
+  const chip = sortData.chips.find(c => c.chipId === chipId);
+  if (!chip) return;
+  chip.placedIn = targetAuthorId;
+  sfxClick();
+  renderSortBoard();
+}
+
+document.getElementById("sort-new").addEventListener("click", initSortRound);
+document.getElementById("sort-check").addEventListener("click", () => {
+  if (sortData.checked) return;
+  const unplaced = sortData.chips.filter(c => c.placedIn === null).length;
+  if (unplaced > 0) {
+    showFeedback("sort-feedback", `Aún quedan ${unplaced} conceptos sin clasificar en los recuadros.`, false);
+    return;
+  }
+
+  sortData.checked = true;
+  let okCount = 0;
+  sortData.chips.forEach(c => {
+    const ok = c.placedIn === c.authorId;
+    if (ok) okCount++;
+    recordResult(c.authorId, ok, ok ? 15 : 0);
+  });
+
+  renderSortBoard();
+  const total = sortData.chips.length;
+  if (okCount === total) {
+    sfxWin();
+    state.score += 40;
+    saveState();
+    updateHeaderUI();
+    showFeedback("sort-feedback", `¡Clasificación impecable (${okCount}/${total})! +40 pts de bonificación.`, true);
+  } else {
+    sfxErr();
+    showFeedback("sort-feedback", `Ubicaste correctamente ${okCount} de ${total} conceptos.`, false);
+  }
+});
+
+// ==================== MODO 4: MEMORAMA ====================
+let memState = { cards: [], flipped: [], matchedPairs: 0, totalPairs: 6, moves: 0, lock: false };
+
+function initMemory() {
+  const pairCount = parseInt(document.getElementById("mem-size").value, 10);
+  const chosenAuthors = shuffle(DATA).slice(0, pairCount);
+  const cards = [];
+
+  chosenAuthors.forEach((a, idx) => {
+    const conceptObj = pickRandom(ALL_CONCEPTS.filter(c => c.authorId === a.id));
+    cards.push({ uid: `a_${idx}`, pairId: a.id, isAuthor: true, label: a.author, sub: "Autor/a", color: a.color });
+    cards.push({ uid: `c_${idx}`, pairId: a.id, isAuthor: false, label: conceptObj.text, sub: conceptObj.eje, color: a.color });
+  });
+
+  memState = {
+    cards: shuffle(cards),
+    flipped: [],
+    matchedPairs: 0,
+    totalPairs: pairCount,
+    moves: 0,
+    lock: false
+  };
+  renderMemory();
+  hideFeedback("mem-feedback");
+}
+
+function renderMemory() {
+  const grid = document.getElementById("memory-grid");
+  grid.innerHTML = "";
+  document.getElementById("mem-stats").textContent = `Intentos: ${memState.moves} | Pares: ${memState.matchedPairs}/${memState.totalPairs}`;
+
+  memState.cards.forEach((c, idx) => {
+    const card = document.createElement("div");
+    card.className = "mem-card";
+    card.dataset.index = idx;
+    card.innerHTML = `
+      <div class="mem-inner">
+        <div class="mem-face mem-front">
+          <span>Ψ</span>
+          <small>Toca para voltear</small>
+        </div>
+        <div class="mem-face mem-back ${c.isAuthor ? "is-author" : ""}">
+          <span class="mem-type">${c.isAuthor ? "Autor/a" : "Concepto"}</span>
+          <span>${c.label}</span>
+        </div>
+      </div>
+    `;
+    card.addEventListener("click", () => flipMemCard(card, idx));
+    grid.appendChild(card);
+  });
+}
+
+function flipMemCard(cardEl, idx) {
+  if (memState.lock || cardEl.classList.contains("flipped") || cardEl.classList.contains("matched")) return;
+  sfxClick();
+  cardEl.classList.add("flipped");
+  memState.flipped.push({ cardEl, data: memState.cards[idx] });
+
+  if (memState.flipped.length === 2) {
+    memState.moves++;
+    memState.lock = true;
+    const [c1, c2] = memState.flipped;
+
+    if (c1.data.pairId === c2.data.pairId) {
+      memState.matchedPairs++;
+      c1.cardEl.classList.add("matched");
+      c2.cardEl.classList.add("matched");
+      sfxOk();
+      recordResult(c1.data.pairId, true, 30, c2.cardEl);
+      memState.flipped = [];
+      memState.lock = false;
+
+      if (memState.matchedPairs === memState.totalPairs) {
+        sfxWin();
+        const bonus = Math.max(10, 50 - memState.moves * 2);
+        state.score += bonus;
+        saveState();
+        updateHeaderUI();
+        showFeedback("mem-feedback", `¡Completaste el memorama en ${memState.moves} intentos! +${bonus} pts de eficiencia.`, true);
+      }
+    } else {
+      setTimeout(() => {
+        c1.cardEl.classList.remove("flipped");
+        c2.cardEl.classList.remove("flipped");
+        memState.flipped = [];
+        memState.lock = false;
+      }, 950);
+    }
+    document.getElementById("mem-stats").textContent = `Intentos: ${memState.moves} | Pares: ${memState.matchedPairs}/${memState.totalPairs}`;
+  }
+}
+
+document.getElementById("mem-new").addEventListener("click", initMemory);
+document.getElementById("mem-size").addEventListener("change", initMemory);
+
+// ==================== MODO 5: MAPA DE ESTUDIO ====================
+function renderStudy(filter = "") {
+  const grid = document.getElementById("study-grid");
+  const q = filter.trim().toLowerCase();
+  grid.innerHTML = "";
+
+  DATA.forEach(a => {
+    const matchesAuthor = a.author.toLowerCase().includes(q);
+    const filteredEjes = a.ejes.filter(e =>
+      matchesAuthor ||
+      e.title.toLowerCase().includes(q) ||
+      e.concepts.some(c => c.toLowerCase().includes(q))
+    );
+    if (q && filteredEjes.length === 0) return;
+
+    const m = state.mastery[a.id] || { ok: 0, total: 0 };
+    const pct = m.total > 0 ? Math.round((m.ok / m.total) * 100) : 0;
+
+    const card = document.createElement("article");
+    card.className = "author-card";
+    card.innerHTML = `
+      <div class="author-top">
+        <div class="author-name">
+          <span class="color-dot" style="background:${a.color}"></span>
+          <span>${a.author}</span>
+        </div>
+        <span style="font-size:0.78rem;color:var(--muted);" title="Aciertos / Intentos">
+          Dominio: <strong style="color:var(--text)">${pct}%</strong> (${m.ok}/${m.total})
+        </span>
+      </div>
+      <div class="mastery-bar"><div class="mastery-fill" style="width:${pct}%"></div></div>
+      ${filteredEjes.map(e => `
+        <div class="eje-block" style="border-left-color:${a.color}">
+          <div class="eje-title">${e.title}</div>
+          <ul class="eje-list">
+            ${e.concepts.map(c => `<li>${c}</li>`).join("")}
+          </ul>
+        </div>
+      `).join("")}
+    `;
+    grid.appendChild(card);
+  });
+}
+
+document.getElementById("study-search").addEventListener("input", e => renderStudy(e.target.value));
+
+// ==================== HELPERS DE FEEDBACK ====================
+function showFeedback(id, msg, ok) {
+  const el = document.getElementById(id);
+  el.textContent = msg;
+  el.className = `feedback-bar show ${ok ? "ok" : "err"}`;
+}
+function hideFeedback(id) {
+  const el = document.getElementById(id);
+  el.className = "feedback-bar";
+}
+
+// ==================== INICIALIZACIÓN ====================
+loadState();
+updateHeaderUI();
+initConnectRound();
+initSortRound();
+initMemory();
+renderStudy();
+</script>
+</body>
+</html>

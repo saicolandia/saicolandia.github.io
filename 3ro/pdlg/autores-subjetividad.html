@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Lo Social y lo Singular — Autores de la Subjetividad</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Literata:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --void:#121212;
+    --paper:#F5EFE0;
+    --red:#D62E1F;
+    --teal:#22484F;
+    --ochre:#C99A2E;
+    --ink:#241F1A;
+    --paper-dim:#e8dfc9;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--void);
+    color:var(--paper);
+    font-family:'Literata',serif;
+    line-height:1.55;
+    padding-bottom:60px;
+    overflow-x:hidden;
+  }
+  body::before{
+    content:"";
+    position:fixed; inset:0;
+    background-image:radial-gradient(circle, rgba(245,239,224,0.05) 1px, transparent 1.2px);
+    background-size:14px 14px;
+    pointer-events:none;
+    z-index:0;
+  }
+
+  /* ---------- HERO ---------- */
+  .hero{
+    position:relative;
+    padding:52px 22px 34px;
+    overflow:hidden;
+    border-bottom:3px solid var(--red);
+  }
+  .hero .bar{
+    position:absolute;
+    top:-40px; right:-90px;
+    width:260px; height:260px;
+    background:var(--red);
+    transform:rotate(28deg);
+    z-index:0;
+    opacity:0.9;
+  }
+  .hero .bar2{
+    position:absolute;
+    bottom:-70px; left:-70px;
+    width:170px; height:170px;
+    background:var(--teal);
+    transform:rotate(-18deg);
+    z-index:0;
+  }
+  .hero-content{position:relative; z-index:1;}
+  .kicker{
+    font-family:'JetBrains Mono',monospace;
+    font-size:0.72rem;
+    letter-spacing:0.14em;
+    color:var(--ochre);
+    margin-bottom:10px;
+  }
+  h1.title{
+    font-family:'Bebas Neue',sans-serif;
+    font-size:clamp(2.5rem, 11.5vw, 3.3rem);
+    line-height:0.92;
+    letter-spacing:0.01em;
+    color:var(--paper);
+    text-shadow:3px 3px 0 var(--red);
+  }
+  .subtitle{
+    margin-top:16px;
+    max-width:32em;
+    font-size:1.02rem;
+    color:var(--paper-dim);
+  }
+  .subtitle em{font-style:italic; color:var(--paper);}
+
+  /* ---------- SPECTRUM ---------- */
+  .spectrum-section{
+    padding:30px 20px 8px;
+    position:relative; z-index:1;
+  }
+  .spectrum-label{
+    font-family:'JetBrains Mono',monospace;
+    font-size:0.68rem;
+    letter-spacing:0.08em;
+    display:flex; justify-content:space-between;
+    color:var(--paper-dim);
+    margin-bottom:10px;
+  }
+  .spectrum-label span:first-child{color:var(--ochre);}
+  .spectrum-label span:last-child{color:var(--teal);}
+  .spectrum-track{
+    position:relative;
+    height:4px;
+    background:linear-gradient(90deg, var(--red), var(--ochre) 45%, var(--teal));
+    border-radius:2px;
+    margin:0 8px;
+  }
+  .spectrum-dots{
+    display:flex; justify-content:space-between;
+    margin-top:-4px;
+  }
+  .spectrum-dot{
+    width:11px; height:11px; border-radius:50%;
+    background:var(--void);
+    border:2px solid var(--paper-dim);
+    cursor:pointer;
+    transition:transform .15s ease, border-color .15s ease;
+  }
+  .spectrum-dot:active, .spectrum-dot.on{
+    transform:scale(1.5);
+    border-color:var(--paper);
+    background:var(--red);
+  }
+  .spectrum-caption{
+    font-size:0.8rem;
+    color:var(--paper-dim);
+    margin-top:14px;
+    font-style:italic;
+    text-align:center;
+  }
+
+  /* ---------- PERSPECTIVA FILTER ---------- */
+  .filters{
+    padding:26px 20px 4px;
+    position:relative; z-index:1;
+  }
+  .filters h2{
+    font-family:'JetBrains Mono',monospace;
+    font-size:0.72rem;
+    letter-spacing:0.1em;
+    color:var(--ochre);
+    margin-bottom:10px;
+  }
+  .chip-row{
+    display:flex; flex-wrap:wrap; gap:8px;
+  }
+  .chip{
+    font-family:'JetBrains Mono',monospace;
+    font-size:0.74rem;
+    padding:7px 12px;
+    border:1.5px solid var(--paper-dim);
+    border-radius:20px;
+    color:var(--paper-dim);
+    background:transparent;
+    cursor:pointer;
+    transition:all .15s ease;
+  }
+  .chip.active{
+    background:var(--red);
+    border-color:var(--red);
+    color:var(--paper);
+  }
+
+  /* ---------- CARDS ---------- */
+  .cards{
+    padding:28px 16px 10px;
+    display:flex; flex-direction:column; gap:14px;
+    position:relative; z-index:1;
+  }
+  .card{
+    background:var(--paper);
+    color:var(--ink);
+    border-radius:6px;
+    overflow:hidden;
+    box-shadow:5px 5px 0 rgba(0,0,0,0.35);
+  }
+  .card.hide{display:none;}
+  .card-head{
+    display:flex;
+    align-items:center;
+    gap:14px;
+    padding:16px 16px;
+    cursor:pointer;
+    user-select:none;
+  }
+  .emoji{
+    font-size:2.6rem;
+    line-height:1;
+    flex-shrink:0;
+    filter:drop-shadow(2px 2px 0 rgba(0,0,0,0.15));
+  }
+  .head-text{flex:1; min-width:0;}
+  .autor-name{
+    font-family:'Bebas Neue',sans-serif;
+    font-size:1.35rem;
+    letter-spacing:0.01em;
+    line-height:1.05;
+    color:var(--ink);
+  }
+  .concepto-clave{
+    font-size:0.82rem;
+    font-style:italic;
+    color:var(--red);
+    margin-top:2px;
+  }
+  .perspectiva-tag{
+    font-family:'JetBrains Mono',monospace;
+    font-size:0.66rem;
+    color:var(--teal);
+    margin-top:4px;
+    letter-spacing:0.02em;
+  }
+  .chevron{
+    font-size:1.3rem;
+    color:var(--red);
+    transition:transform .3s ease;
+    flex-shrink:0;
+  }
+  .card.open .chevron{transform:rotate(180deg);}
+
+  .card-body{
+    max-height:0;
+    overflow:hidden;
+    transition:max-height .35s ease;
+  }
+  .card.open .card-body{max-height:1000px;}
+  .card-body-inner{
+    padding:0 18px 20px;
+    border-top:1px dashed rgba(36,31,26,0.25);
+  }
+  .block{margin-top:14px;}
+  .block-label{
+    font-family:'JetBrains Mono',monospace;
+    font-size:0.66rem;
+    letter-spacing:0.08em;
+    color:var(--red);
+    margin-bottom:5px;
+  }
+  .block-text{font-size:0.95rem; color:var(--ink);}
+  .practicas-box{
+    background:var(--void);
+    color:var(--paper);
+    border-left:4px solid var(--ochre);
+    padding:12px 14px;
+    border-radius:0 4px 4px 0;
+    font-size:0.9rem;
+    margin-top:6px;
+  }
+
+  /* ---------- FOOTER ---------- */
+  footer{
+    padding:34px 22px 10px;
+    text-align:center;
+    color:var(--paper-dim);
+    font-family:'JetBrains Mono',monospace;
+    font-size:0.7rem;
+    letter-spacing:0.05em;
+    position:relative; z-index:1;
+  }
+  footer .line{
+    width:40px; height:2px; background:var(--red);
+    margin:0 auto 14px;
+  }
+
+  @media (min-width:600px){
+    .cards{padding:28px 24px 10px;}
+    .hero{padding:64px 40px 42px;}
+  }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="bar"></div>
+  <div class="bar2"></div>
+  <div class="hero-content">
+    <div class="kicker">CONCEPTOS Y TEORÍAS · PSICOLOGÍA DE GRUPOS</div>
+    <h1 class="title">LO SOCIAL<br>Y LO<br>SINGULAR</h1>
+    <p class="subtitle">Cuatro modos de pensar cómo se produce la subjetividad: desde el <em>dispositivo histórico</em> que la moldea, hasta el <em>resto</em> que se resiste a ser disciplinado.</p>
+  </div>
+</div>
+
+<div class="spectrum-section">
+  <div class="spectrum-label"><span>🏛️ DISPOSITIVO / HISTORIA</span><span>RESTO / RESISTENCIA ✊</span></div>
+  <div class="spectrum-track"></div>
+  <div class="spectrum-dots" id="spectrumDots"></div>
+  <p class="spectrum-caption">Tocá un punto para saltar al autor</p>
+</div>
+
+<div class="filters">
+  <h2>FILTRAR POR PERSPECTIVA TEÓRICA</h2>
+  <div class="chip-row" id="chipRow"></div>
+</div>
+
+<div class="cards" id="cards"></div>
+
+<footer>
+  <div class="line"></div>
+  Foucault · Castoriadis · Guattari · Ana María Fernández<br><br>
+  Tocá cada tarjeta para desplegarla
+</footer>
+
+<script>
+const DATA = [
+  {
+    autor:"Michel Foucault",
+    concepto:"Modos de Subjetivación",
+    emoji:"🏛️",
+    perspectiva:"Genealógico / Post-estructuralista",
+    definicion:"Forma histórica producida según los discursos y prácticas de una sociedad en un momento determinado; no es universal ni natural.",
+    procesos:"Prácticas discursivas (saber) y no discursivas (poder); procesos heterogéneos y variaciones epocales junto a las \"prácticas de sí\".",
+    relacion:"Resultado de condiciones sociohistóricas y dispositivos institucionales que moldean al habitante.",
+    practicas:"Dispositivos de saber-poder, regímenes de pensamiento, discursos jurídicos, psiquiátricos, médicos y técnicas de sí."
+  },
+  {
+    autor:"Cornelius Castoriadis",
+    concepto:"Imaginario Social",
+    emoji:"🪞",
+    perspectiva:"Socio-histórica / Psicoanalítica",
+    definicion:"Instancia de producción de apuntalamientos múltiples donde la realidad social recubre casi totalmente la realidad psíquica.",
+    procesos:"Creación e invención de nuevos significados producidos colectivamente que instituyen la realidad histórica.",
+    relacion:"Dimensiones inseparables e irreductibles; la subjetividad articula lo psíquico y lo social en una construcción singularizada.",
+    practicas:"Instituciones imaginarias, urdimbre de sentidos sociales, valores y normas socialmente instituidas."
+  },
+  {
+    autor:"Félix Guattari",
+    concepto:"Singularización",
+    emoji:"🗺️",
+    perspectiva:"Esquizoanalítica / Micropolítica",
+    definicion:"Dimensión esencialmente social, pero asumida y vivida en existencias particulares; oscila entre la alienación y la creación.",
+    procesos:"Procesos de reapropiación de los componentes de la subjetividad y agenciamiento del deseo.",
+    relacion:"Se produce socialmente pero se vive en lo particular; implica una micropolítica del deseo frente a la producción industrial.",
+    practicas:"Cartografías del deseo, sistemas de valores, voluntad de invención social y agenciamientos colectivos."
+  },
+  {
+    autor:"Ana María Fernández",
+    concepto:"Resto / Exceso",
+    emoji:"✊",
+    perspectiva:"Psicoanálisis de las Configuraciones Vinculares",
+    definicion:"Producción que incluye aquello que resiste a los disciplinamientos, presente tanto en lo colectivo como en lo singular.",
+    procesos:"Insubordinaciones, resistencias, transgresiones anónimas y afirmación de lo propio frente a lo instituido.",
+    relacion:"Articulación entre lógicas colectivas y subjetivas a través de puntos de resistencia y autonomía.",
+    practicas:"Lógicas colectivas, síntomas, sueños y enfrentamientos silenciosos por la autonomía subjetiva."
+  }
+];
+
+const cardsEl = document.getElementById('cards');
+const dotsEl = document.getElementById('spectrumDots');
+const chipRow = document.getElementById('chipRow');
+
+DATA.forEach((d, i) => {
+  const card = document.createElement('div');
+  card.className = 'card';
+  card.id = 'card-' + i;
+  card.dataset.perspectiva = d.perspectiva.toLowerCase();
+
+  card.innerHTML = `
+    <div class="card-head" onclick="toggleCard(${i})">
+      <div class="emoji">${d.emoji}</div>
+      <div class="head-text">
+        <div class="autor-name">${d.autor}</div>
+        <div class="concepto-clave">${d.concepto}</div>
+        <div class="perspectiva-tag">${d.perspectiva}</div>
+      </div>
+      <div class="chevron">▾</div>
+    </div>
+    <div class="card-body">
+      <div class="card-body-inner">
+        <div class="block">
+          <div class="block-label">DEFINICIÓN DE SUBJETIVIDAD</div>
+          <div class="block-text">${d.definicion}</div>
+        </div>
+        <div class="block">
+          <div class="block-label">PROCESOS O MODOS DE SUBJETIVACIÓN</div>
+          <div class="block-text">${d.procesos}</div>
+        </div>
+        <div class="block">
+          <div class="block-label">RELACIÓN PSIQUE-SOCIEDAD</div>
+          <div class="block-text">${d.relacion}</div>
+        </div>
+        <div class="block">
+          <div class="block-label">PRÁCTICAS Y DISPOSITIVOS</div>
+          <div class="practicas-box">${d.practicas}</div>
+        </div>
+      </div>
+    </div>
+  `;
+  cardsEl.appendChild(card);
+
+  const dot = document.createElement('div');
+  dot.className = 'spectrum-dot';
+  dot.onclick = () => {
+    document.getElementById('card-' + i).scrollIntoView({behavior:'smooth', block:'center'});
+    openCard(i);
+    highlightDot(i);
+  };
+  dotsEl.appendChild(dot);
+});
+
+function highlightDot(i){
+  document.querySelectorAll('.spectrum-dot').forEach((d, idx) => {
+    d.classList.toggle('on', idx === i);
+  });
+}
+function toggleCard(i){
+  document.getElementById('card-' + i).classList.toggle('open');
+}
+function openCard(i){
+  document.getElementById('card-' + i).classList.add('open');
+}
+
+// perspectiva filter chips
+const allPerspectivas = [...new Set(DATA.map(d => d.perspectiva))];
+allPerspectivas.forEach(p => {
+  const chip = document.createElement('div');
+  chip.className = 'chip';
+  chip.textContent = p;
+  chip.onclick = () => {
+    const isActive = chip.classList.contains('active');
+    document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+    if (!isActive){
+      chip.classList.add('active');
+      document.querySelectorAll('.card').forEach(card => {
+        card.classList.toggle('hide', card.dataset.perspectiva !== p.toLowerCase());
+      });
+    } else {
+      document.querySelectorAll('.card').forEach(card => card.classList.remove('hide'));
+    }
+  };
+  chipRow.appendChild(chip);
+});
+</script>
+</body>
+</html>

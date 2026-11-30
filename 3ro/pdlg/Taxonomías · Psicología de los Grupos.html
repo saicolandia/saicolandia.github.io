@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Taxonomías · Psicología de los Grupos</title>
+<style>
+:root{--bg:#eef0fa;--card:#fff;--ink:#1d2340;--soft:#5b6286;--line:#d9ddf0;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12152b;--card:#1c2040;--ink:#eef0ff;--soft:#a3a9d0;--line:#2e3463}}
+:root[data-theme="dark"]{--bg:#12152b;--card:#1c2040;--ink:#eef0ff;--soft:#a3a9d0;--line:#2e3463}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Trebuchet MS","Segoe UI",system-ui,sans-serif}
+main{max-width:760px;margin:0 auto;padding:20px 14px 60px}
+h1{font-size:1.7rem;line-height:1.15;margin:8px 0 4px}
+.sub{color:var(--soft);margin:0 0 16px}
+.bar{display:flex;gap:8px;margin-bottom:18px}
+.bar button{flex:1;padding:10px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;font-weight:700;cursor:pointer}
+.bar button:focus-visible,summary:focus-visible{outline:3px solid var(--c,#5560d6);outline-offset:2px}
+details{background:var(--card);border-radius:18px;margin-bottom:12px;border:2px solid var(--line);overflow:hidden}
+details.a{border-left:8px solid var(--c)}
+summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:14px;padding:14px 16px;user-select:none}
+summary::-webkit-details-marker{display:none}
+.em{font-size:2.8rem;line-height:1;flex:none;transition:transform .2s}
+details[open]>summary>.em{transform:scale(1.15) rotate(-6deg)}
+.tt{flex:1;font-weight:800;font-size:1.15rem;line-height:1.2}
+.tt small{display:block;font-weight:400;color:var(--soft);font-size:.85rem;margin-top:2px}
+.ch{font-size:1.4rem;color:var(--soft);transition:transform .2s}
+details[open]>summary>.ch{transform:rotate(90deg)}
+.body{padding:0 12px 12px}
+details.t{background:transparent;border:2px solid var(--line);border-radius:14px;margin:8px 0}
+details.t>summary{padding:10px 12px}
+details.t .em{font-size:2.1rem}
+details.t .tt{font-size:1rem}
+.it{display:flex;gap:10px;padding:8px 14px 12px}
+.it .n{flex:none;width:28px;height:28px;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;font-weight:800;font-size:.8rem;margin-top:2px}
+.it b{display:block}
+.it span{color:var(--soft)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<h1>🧠 Taxonomías de la materia</h1>
+<p class="sub">Tocá un autor para abrirlo. Adentro, tocá cada taxonomía.</p>
+<div class="bar"><button id="ex">📖 Expandir todo</button><button id="co">📕 Contraer todo</button></div>
+<div id="app"></div>
+</main>
+<script>
+const D=[
+{e:"🌀",n:"Ana María Fernández",c:"#7c4dd6",t:[
+{e:"🕰️",n:"Tres momentos epistémicos de lo grupal",i:[
+["Primer momento","El grupo como totalidad o «sistema en equilibrio», para responder a demandas de productividad e integración social (Mayo, Lewin, Moreno)."],
+["Segundo momento","Irrupción del psicoanálisis y la psicología social: organizadores psíquicos grupales, dimensión inconsciente y transferencia (Bion, Pichon-Rivière)."],
+["Tercer momento","Agotamiento del «objeto discreto» y unidisciplinario. Exige desdisciplinamiento, transdisciplina e invención de dispositivos in situ; el grupo es una trama atravesada por historia, instituciones y poder."]]},
+{e:"🔍",n:"Procedimientos de la elucidación crítica",i:[
+["Desnaturalizar","Cuestionar los sentidos comunes disciplinarios que presentan lo social como inmutable."],
+["Deconstruir","Desmontar las lógicas de la diferencia y los principios de ordenamiento binario o arborescente."],
+["Genealogizar","Rastrear las condiciones sociohistóricas, los a priori epistémicos y las urgencias institucionales de los conceptos."]]},
+{e:"🔁",n:"Dimensiones del bucle de problematización recursiva (Met-odhos)",i:[
+["Caja de herramientas conceptual",""],["Dispositivos en acción / en situación",""],["Elucidación de experiencias",""],["Reformulación conceptual permanente",""]]},
+{e:"🕸️",n:"Múltiples inscripciones de atravesamiento de lo grupal",i:[
+["Dimensiones deseantes, históricas, institucionales, políticas y económicas",""]]}]},
+{e:"❓",n:"Hugo Zemelman",c:"#e0663a",t:[
+{e:"💭",n:"Modos del pensar frente a la realidad sociohistórica",i:[
+["Pensar teórico","Opera con contenidos previamente organizados; enunciados predicativos y atributivos (afirman de antemano qué es el fenómeno). Riesgo: desfasarse e inventar realidades."],
+["Pensar epistémico","Postura y actitud preteórica sin contenido preestablecido. Su motor es la pregunta y el distanciamiento de los constructos, para una relación de conocimiento libre de prejuicios."]]},
+{e:"🧱",n:"Estructuras del conocimiento",i:[
+["Conceptos teóricos","Contenido unívoco, delimitado y preciso dentro de un cuerpo doctrinal."],
+["Categorías","Instrumentos gnoseológicos sin contenido único, con posibilidades de contenido (ej. poder, sujeto, conflicto). Permiten colocarse frente a la realidad cambiante."]]}]},
+{e:"🌋",n:"Cornelius Castoriadis",c:"#c2275f",t:[
+{e:"✨",n:"Dimensiones de las significaciones imaginarias sociales (SIS)",i:[
+["Imaginario social instituyente (creación radical)","Potencia anónima del colectivo para hacer surgir significaciones, formas e instituciones inéditas."],
+["Imaginario social instituido","Leyes, normas, costumbres y valores consolidados que dan estabilidad y cohesión a la sociedad."]]},
+{e:"⚖️",n:"Modos de organización e institución social",i:[
+["Heteronomía","Ocultamiento del origen humano de las instituciones: las leyes se atribuyen a mandatos divinos, naturales o de mercado."],
+["Autonomía (autos-nomos)","Capacidad reflexiva del colectivo de reconocerse creador de sus normas, con posibilidad de cuestionarlas y transformarlas."]]}]},
+{e:"🍄",n:"Deleuze, Guattari (y Barceló)",c:"#1f8a6a",t:[
+{e:"📚",n:"Modelos o tipos del libro y del pensamiento",i:[
+["Libro-raíz (árbol-raíz)","Pensamiento clásico y arborescente; «lo Uno que deviene Dos» (binario, jerárquico, representativo)."],
+["Sistema-raicilla (raíz fasciculada)","Aborto de la raíz principal compensado por una unidad secreta, cíclica o suplementaria (sobredeterminación o totalidad fragmentada)."],
+["Rizoma","Multiplicidad plana (n−1) acentrada; conecta cualquier punto con otro sin pivote ni jerarquía central."]]},
+{e:"🧬",n:"Principios fundamentales del rizoma",i:[
+["1.° y 2.° · Conexión y heterogeneidad","Cualquier punto del rizoma se conecta con cualquier otro."],
+["3.° · Multiplicidad","Lo múltiple como sustantivo, sin remisión a lo Uno (n−1)."],
+["4.° · Ruptura asignificante","Puede romperse y recomenzar por sus líneas de fuga o desterritorialización."],
+["5.° y 6.° · Cartografía y calcomanía","Mapa (abierto, conectable, experimental) frente a calco (reproducción estática, sobrecodificada y represiva)."]]},
+{e:"📡",n:"Tipos de sistemas y redes de comunicación",i:[
+["Sistemas centrados (arborescentes)","Jerárquicos, con canales preestablecidos y un autómata/memoria central («el General»)."],
+["Sistemas acentrados (rizomáticos)","Redes de autómatas finitos; la comunicación ocurre localmente de vecino a vecino, sin comando central."]]},
+{e:"🔐",n:"Evolución de los dispositivos de control social",i:[
+["Sociedades disciplinarias (Foucault)","Dispositivos de encierro (escuela, fábrica, cárcel) y lógica panóptica."],
+["Sociedades de control (Deleuze)","Modulación fluida, continua, abierta y algorítmica."]]}]},
+{e:"🛍️",n:"P. Buzzella",c:"#d19a00",t:[
+{e:"🧍",n:"Modelos sociohistóricos de producción de subjetividad",i:[
+["Sujeto ciudadano (modernidad sólida)","Producido por el dispositivo trabajo en la sociedad salarial: estabilidad, filiación institucional, deber ser y proyección del futuro a largo plazo."],
+["Sujeto consumidor (modernidad tardía / líquida)","Producido por la flexibilidad y el mercado: precariedad, inmediatez, «changas» y un presente sin brújula."]]}]},
+{e:"👥",n:"Kurt Lewin",c:"#2b7de0",t:[
+{e:"🎖️",n:"Estilos de liderazgo grupal",i:[
+["Autocrático","Conducción centralizada, decisiones unidireccionales y tensiones internas."],
+["Liberal (laissez-faire)","Ausencia de dirección y desorganización."],
+["Democrático","Participación colectiva, debate reflexivo y cohesión integrada."]]},
+{e:"🧊",n:"Fases del proceso de cambio social",i:[
+["Descongelación (unfreezing)","Resquebrajamiento de las pautas y hábitos grupales establecidos."],
+["Desplazamiento / cambio (moving)","Modificación efectiva de las conductas y reestructuración del campo."],
+["Re-congelación (refreezing)","Estabilización del nuevo equilibrio casi-estacionario."]]}]},
+{e:"🧩",n:"Silvia Bleichmar",c:"#8a5a2b",t:[
+{e:"🏗️",n:"Dimensiones de la estructura humana",i:[
+["Constitución del aparato psíquico","Invariantes estructurales (represión originaria, inconsciente, pulsiones) instauradas por el auxilio semejante."],
+["Producción de subjetividad","Dimensión histórica, social e institucional; varía según la época, las formas de trabajo y las reglas de ciudadanía."]]}]},
+{e:"👁️",n:"Foucault y García Fanlo",c:"#4a5568",t:[
+{e:"🔭",n:"Regímenes de vigilancia y visibilidad",i:[
+["Panóptico (sociedades disciplinarias)","Estructura arquitectónica e institucional donde unos pocos observan a muchos para adiestrar cuerpos."],
+["Sinóptico (sociedades de control / Bauman)","Configuración mediática y tecnológica donde muchos observan a pocos mediante el espectáculo y la seducción del consumo."]]}]},
+{e:"🚌",n:"Sartre y Ana María Fernández",c:"#0f8fa8",t:[
+{e:"🤝",n:"Formas de coexistencia colectiva",i:[
+["Serialidad (subjetividad serializada)","Coexistencia pasiva: yuxtaposición de soledades y sujetos intercambiables regulados por un objeto exterior (ej. la fila del colectivo)."],
+["Grupo en fusión","Ruptura de la serialidad que da paso a la acción colectiva, la invención y el proyecto compartido."]]}]}
+];
+const app=document.getElementById('app');
+D.forEach(a=>{
+ const d=document.createElement('details');d.className='a';d.style.setProperty('--c',a.c);
+ const cnt=a.t.length;
+ let h=`<summary><span class="em">${a.e}</span><span class="tt">${a.n}<small>${cnt} taxonomía${cnt>1?'s':''}</small></span><span class="ch">›</span></summary><div class="body">`;
+ a.t.forEach(t=>{
+  h+=`<details class="t"><summary><span class="em">${t.e}</span><span class="tt">${t.n}</span><span class="ch">›</span></summary>`;
+  t.i.forEach((x,k)=>{h+=`<div class="it"><div class="n">${k+1}</div><div><b>${x[0]}</b>${x[1]?`<span>${x[1]}</span>`:''}</div></div>`});
+  h+='</details>';
+ });
+ d.innerHTML=h+'</div>';app.appendChild(d);
+});
+const all=o=>document.querySelectorAll('details').forEach(d=>d.open=o);
+ex.onclick=()=>all(true);co.onclick=()=>all(false);
+</script>
+</body>
+</html>

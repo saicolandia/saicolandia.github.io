@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Del UNO a la Máquina — Teoría Grupal y Subjetividad</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Literata:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --void:#121212;
+    --paper:#F5EFE0;
+    --red:#D62E1F;
+    --teal:#22484F;
+    --ochre:#C99A2E;
+    --ink:#241F1A;
+    --paper-dim:#e8dfc9;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--void);
+    color:var(--paper);
+    font-family:'Literata',serif;
+    line-height:1.55;
+    padding-bottom:60px;
+    overflow-x:hidden;
+  }
+  /* textured background — halftone-ish dots, subtle */
+  body::before{
+    content:"";
+    position:fixed; inset:0;
+    background-image:radial-gradient(circle, rgba(245,239,224,0.05) 1px, transparent 1.2px);
+    background-size:14px 14px;
+    pointer-events:none;
+    z-index:0;
+  }
+
+  /* ---------- HERO ---------- */
+  .hero{
+    position:relative;
+    padding:52px 22px 34px;
+    overflow:hidden;
+    border-bottom:3px solid var(--red);
+  }
+  .hero .bar{
+    position:absolute;
+    top:-40px; right:-90px;
+    width:260px; height:260px;
+    background:var(--red);
+    transform:rotate(28deg);
+    z-index:0;
+    opacity:0.9;
+  }
+  .hero .bar2{
+    position:absolute;
+    bottom:-70px; left:-70px;
+    width:170px; height:170px;
+    background:var(--teal);
+    transform:rotate(-18deg);
+    z-index:0;
+  }
+  .hero-content{position:relative; z-index:1;}
+  .kicker{
+    font-family:'JetBrains Mono',monospace;
+    font-size:0.72rem;
+    letter-spacing:0.14em;
+    color:var(--ochre);
+    margin-bottom:10px;
+  }
+  h1.title{
+    font-family:'Bebas Neue',sans-serif;
+    font-size:clamp(2.6rem, 12vw, 3.4rem);
+    line-height:0.92;
+    letter-spacing:0.01em;
+    color:var(--paper);
+    text-shadow:3px 3px 0 var(--red);
+  }
+  .subtitle{
+    margin-top:16px;
+    max-width:32em;
+    font-size:1.02rem;
+    color:var(--paper-dim);
+  }
+  .subtitle em{font-style:italic; color:var(--paper);}
+
+  /* ---------- SPECTRUM ---------- */
+  .spectrum-section{
+    padding:30px 20px 8px;
+    position:relative; z-index:1;
+  }
+  .spectrum-label{
+    font-family:'JetBrains Mono',monospace;
+    font-size:0.68rem;
+    letter-spacing:0.08em;
+    display:flex; justify-content:space-between;
+    color:var(--paper-dim);
+    margin-bottom:10px;
+  }
+  .spectrum-label span:first-child{color:var(--ochre);}
+  .spectrum-label span:last-child{color:var(--teal);}
+  .spectrum-track{
+    position:relative;
+    height:4px;
+    background:linear-gradient(90deg, var(--red), var(--ochre) 40%, var(--teal));
+    border-radius:2px;
+    margin:0 8px;
+  }
+  .spectrum-dots{
+    display:flex; justify-content:space-between;
+    padding:0 0px;
+    margin-top:-4px;
+  }
+  .spectrum-dot{
+    width:11px; height:11px; border-radius:50%;
+    background:var(--void);
+    border:2px solid var(--paper-dim);
+    cursor:pointer;
+    transition:transform .15s ease, border-color .15s ease;
+  }
+  .spectrum-dot:active, .spectrum-dot.on{
+    transform:scale(1.5);
+    border-color:var(--paper);
+    background:var(--red);
+  }
+  .spectrum-caption{
+    font-size:0.8rem;
+    color:var(--paper-dim);
+    margin-top:14px;
+    font-style:italic;
+    text-align:center;
+  }
+
+  /* ---------- AUTOR FILTER ---------- */
+  .filters{
+    padding:26px 20px 4px;
+    position:relative; z-index:1;
+  }
+  .filters h2{
+    font-family:'JetBrains Mono',monospace;
+    font-size:0.72rem;
+    letter-spacing:0.1em;
+    color:var(--ochre);
+    margin-bottom:10px;
+  }
+  .chip-row{
+    display:flex; flex-wrap:wrap; gap:8px;
+  }
+  .chip{
+    font-family:'JetBrains Mono',monospace;
+    font-size:0.76rem;
+    padding:7px 12px;
+    border:1.5px solid var(--paper-dim);
+    border-radius:20px;
+    color:var(--paper-dim);
+    background:transparent;
+    cursor:pointer;
+    transition:all .15s ease;
+  }
+  .chip.active{
+    background:var(--red);
+    border-color:var(--red);
+    color:var(--paper);
+  }
+
+  /* ---------- CARDS ---------- */
+  .cards{
+    padding:28px 16px 10px;
+    display:flex; flex-direction:column; gap:14px;
+    position:relative; z-index:1;
+  }
+  .card{
+    background:var(--paper);
+    color:var(--ink);
+    border-radius:6px;
+    overflow:hidden;
+    box-shadow:5px 5px 0 rgba(0,0,0,0.35);
+    transition:opacity .25s ease, transform .25s ease, max-height .25s ease;
+  }
+  .card.hide{
+    display:none;
+  }
+  .card-head{
+    display:flex;
+    align-items:center;
+    gap:14px;
+    padding:16px 16px;
+    cursor:pointer;
+    user-select:none;
+  }
+  .emoji{
+    font-size:2.6rem;
+    line-height:1;
+    flex-shrink:0;
+    filter:drop-shadow(2px 2px 0 rgba(0,0,0,0.15));
+  }
+  .head-text{flex:1; min-width:0;}
+  .concepto{
+    font-family:'Bebas Neue',sans-serif;
+    font-size:1.35rem;
+    letter-spacing:0.01em;
+    line-height:1.05;
+    color:var(--ink);
+  }
+  .paradigma-tag{
+    font-family:'JetBrains Mono',monospace;
+    font-size:0.68rem;
+    color:var(--teal);
+    margin-top:4px;
+    letter-spacing:0.02em;
+  }
+  .chevron{
+    font-size:1.3rem;
+    color:var(--red);
+    transition:transform .3s ease;
+    flex-shrink:0;
+  }
+  .card.open .chevron{transform:rotate(180deg);}
+
+  .card-body{
+    max-height:0;
+    overflow:hidden;
+    transition:max-height .35s ease;
+  }
+  .card.open .card-body{max-height:900px;}
+  .card-body-inner{
+    padding:0 18px 20px;
+    border-top:1px dashed rgba(36,31,26,0.25);
+  }
+  .block{margin-top:14px;}
+  .block-label{
+    font-family:'JetBrains Mono',monospace;
+    font-size:0.66rem;
+    letter-spacing:0.08em;
+    color:var(--red);
+    margin-bottom:5px;
+  }
+  .block-text{font-size:0.95rem; color:var(--ink);}
+  .autores-row{
+    display:flex; flex-wrap:wrap; gap:6px;
+    margin-top:5px;
+  }
+  .autor-chip{
+    font-family:'JetBrains Mono',monospace;
+    font-size:0.7rem;
+    background:var(--teal);
+    color:var(--paper);
+    padding:4px 9px;
+    border-radius:3px;
+  }
+  .implicancias-box{
+    background:var(--void);
+    color:var(--paper);
+    border-left:4px solid var(--ochre);
+    padding:12px 14px;
+    border-radius:0 4px 4px 0;
+    font-size:0.9rem;
+    margin-top:6px;
+  }
+
+  /* ---------- FOOTER ---------- */
+  footer{
+    padding:34px 22px 10px;
+    text-align:center;
+    color:var(--paper-dim);
+    font-family:'JetBrains Mono',monospace;
+    font-size:0.7rem;
+    letter-spacing:0.05em;
+    position:relative; z-index:1;
+  }
+  footer .line{
+    width:40px; height:2px; background:var(--red);
+    margin:0 auto 14px;
+  }
+
+  @media (min-width:600px){
+    .cards{padding:28px 24px 10px;}
+    .hero{padding:64px 40px 42px;}
+  }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="bar"></div>
+  <div class="bar2"></div>
+  <div class="hero-content">
+    <div class="kicker">CONCEPTOS FUNDAMENTALES · TEORÍA GRUPAL</div>
+    <h1 class="title">DEL UNO<br>A LA<br>MÁQUINA</h1>
+    <p class="subtitle">Un recorrido por las lógicas que piensan al grupo: desde la <em>totalidad cerrada</em> que busca la identidad, hasta el <em>acoplamiento de flujos</em> que produce subjetividad. 7 conceptos, un mismo problema.</p>
+  </div>
+</div>
+
+<div class="spectrum-section">
+  <div class="spectrum-label"><span>🔒 CERRADO / IDENTIDAD</span><span>ABIERTO / DEVENIR 🌊</span></div>
+  <div class="spectrum-track"></div>
+  <div class="spectrum-dots" id="spectrumDots"></div>
+  <p class="spectrum-caption">Tocá un punto para saltar al concepto</p>
+</div>
+
+<div class="filters">
+  <h2>FILTRAR POR AUTOR</h2>
+  <div class="chip-row" id="chipRow"></div>
+</div>
+
+<div class="cards" id="cards"></div>
+
+<footer>
+  <div class="line"></div>
+  Foucault · Deleuze · Guattari · Benevides · Rolnik · Freud · Schopenhauer<br><br>
+  Tocá cada tarjeta para desplegarla
+</footer>
+
+<script>
+const DATA = [
+  {
+    concepto:"Lógica del UNO",
+    subtitulo:"Individuo-UNO / Grupo-TODO",
+    emoji:"🎯",
+    paradigma:"Paradigma de la Identidad / Lógica Individualista-Totalizadora",
+    definicion:"Modo de funcionamiento que construye trazos de equivalencia entre sujeto e individuo, remitiendo todo enunciado a una unidad autocentrada. En el grupo, se manifiesta como una totalidad cerrada que busca la unidad.",
+    autores:["Foucault","Deleuze","Benevides"],
+    implicancias:"Produce una subjetividad interiorizada, privatizada y autocentrada, limitando las posibilidades de existencia a formas universales y unificadas."
+  },
+  {
+    concepto:"Antítesis Individuo-Grupo",
+    subtitulo:"",
+    emoji:"⚖️",
+    paradigma:"Lógica Disyuntiva / Paradigma Tradicional",
+    definicion:"Falsa dicotomía donde el individuo es visto como la única realidad (tesis individualista) o el grupo como una entidad distinta y superior (tesis grupalista). El grupo actúa como un intermediario entre el individuo y la sociedad.",
+    autores:["Benevides","Schopenhauer (parábola)","Freud"],
+    implicancias:"Genera una tensión constante entre mantener la identidad personal (ser UNO) o perderla al mezclarse con otros, reforzando el aislamiento o la masa."
+  },
+  {
+    concepto:"Grupo como Estructura",
+    subtitulo:"",
+    emoji:"🧩",
+    paradigma:"Paradigma Estructuralista / Lógica del Equilibrio",
+    definicion:"Conjunto definido por una relación de equilibrio entre sus elementos. Tiende a compensar influencias externas y neutralizar alteraciones para mantener su totalidad. Considera el tiempo de forma cronológica/espacializada.",
+    autores:["Guattari"],
+    implicancias:"Fantasmagoriza el acontecer mediante la equivalencia y la identidad; busca la estabilidad y la previsibilidad del comportamiento grupal."
+  },
+  {
+    concepto:"Subjetividad",
+    subtitulo:"vs. Individuo",
+    emoji:"🌀",
+    paradigma:"Paradigma de la Producción / Micropolítica",
+    definicion:"Proceso de producción fabricado en el registro social que no se reduce al individuo. Comprende componentes extra-individuales (máquinas, economía) e infra-personales (afectos, deseos).",
+    autores:["Foucault","Guattari","Deleuze","Rolnik"],
+    implicancias:"Permite entender la existencia como una multiplicidad de agenciamientos, rompiendo con la noción de un sujeto unificado y naturalizado."
+  },
+  {
+    concepto:"Grupo como Dispositivo",
+    subtitulo:"",
+    emoji:"⚡",
+    paradigma:"Paradigma de la Multiplicidad / Lógica del Acontecimiento",
+    definicion:"Catalizador existencial que acciona procesos de descomposición de lugares y roles cristalizados. No busca la identidad sino accionar nuevos componentes de subjetivación y focos mutantes de creación.",
+    autores:["Benevides","Deleuze"],
+    implicancias:"Produce una desterritorialización del sujeto-individuo, permitiendo la irrupción de lo inesperado y la invención de nuevas formas de vida."
+  },
+  {
+    concepto:"Colectivo",
+    subtitulo:"",
+    emoji:"🌊",
+    paradigma:"Paradigma del Devenir / Pensamiento de la Diferencia",
+    definicion:"Multiplicidad que se desarrolla más allá de la persona, ligada a intensidades pre-verbales y a la lógica de los afectos. No es la suma de individuos, sino una composición heterogénea.",
+    autores:["Guattari"],
+    implicancias:"Supera las dicotomías interno-externo, permitiendo que la subjetividad se asuma como un proceso abierto y fragmentario en contacto con el socius."
+  },
+  {
+    concepto:"Grupo-Máquina",
+    subtitulo:"Tiempo Maquínico",
+    emoji:"⚙️",
+    paradigma:"Paradigma Maquínico",
+    definicion:"Funcionamiento por acoplamiento de flujos que produce efectos y transformaciones irreversibles. Se instala en el caos y busca bifurcaciones en lugar de equilibrio.",
+    autores:["Deleuze","Guattari"],
+    implicancias:"Instaura rupturas en la producción de subjetividad capitalista, favoreciendo procesos de singularización y el surgimiento de nuevos espacio-tiempos."
+  }
+];
+
+const cardsEl = document.getElementById('cards');
+const dotsEl = document.getElementById('spectrumDots');
+const chipRow = document.getElementById('chipRow');
+
+// build cards
+DATA.forEach((d, i) => {
+  const card = document.createElement('div');
+  card.className = 'card';
+  card.id = 'card-' + i;
+  card.dataset.autores = d.autores.join('|').toLowerCase();
+
+  card.innerHTML = `
+    <div class="card-head" onclick="toggleCard(${i})">
+      <div class="emoji">${d.emoji}</div>
+      <div class="head-text">
+        <div class="concepto">${d.concepto}${d.subtitulo ? '<br><span style="font-size:0.62em;opacity:0.65;">'+d.subtitulo+'</span>' : ''}</div>
+        <div class="paradigma-tag">${d.paradigma}</div>
+      </div>
+      <div class="chevron">▾</div>
+    </div>
+    <div class="card-body">
+      <div class="card-body-inner">
+        <div class="block">
+          <div class="block-label">DEFINICIÓN Y CARACTERÍSTICAS</div>
+          <div class="block-text">${d.definicion}</div>
+        </div>
+        <div class="block">
+          <div class="block-label">AUTORES DE REFERENCIA</div>
+          <div class="autores-row">
+            ${d.autores.map(a => `<span class="autor-chip">${a}</span>`).join('')}
+          </div>
+        </div>
+        <div class="block">
+          <div class="block-label">IMPLICANCIAS EN LOS PROCESOS DE SUBJETIVACIÓN</div>
+          <div class="implicancias-box">${d.implicancias}</div>
+        </div>
+      </div>
+    </div>
+  `;
+  cardsEl.appendChild(card);
+
+  // spectrum dot
+  const dot = document.createElement('div');
+  dot.className = 'spectrum-dot';
+  dot.onclick = () => {
+    document.getElementById('card-' + i).scrollIntoView({behavior:'smooth', block:'center'});
+    openCard(i);
+    highlightDot(i);
+  };
+  dotsEl.appendChild(dot);
+});
+
+function highlightDot(i){
+  document.querySelectorAll('.spectrum-dot').forEach((d, idx) => {
+    d.classList.toggle('on', idx === i);
+  });
+}
+
+function toggleCard(i){
+  const card = document.getElementById('card-' + i);
+  card.classList.toggle('open');
+}
+function openCard(i){
+  document.getElementById('card-' + i).classList.add('open');
+}
+
+// author chips
+const allAutores = [...new Set(DATA.flatMap(d => d.autores.map(a => a.split(' (')[0])))];
+allAutores.forEach(autor => {
+  const chip = document.createElement('div');
+  chip.className = 'chip';
+  chip.textContent = autor;
+  chip.onclick = () => {
+    const isActive = chip.classList.contains('active');
+    document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+    if (!isActive){
+      chip.classList.add('active');
+      document.querySelectorAll('.card').forEach(card => {
+        card.classList.toggle('hide', !card.dataset.autores.includes(autor.toLowerCase()));
+      });
+    } else {
+      document.querySelectorAll('.card').forEach(card => card.classList.remove('hide'));
+    }
+  };
+  chipRow.appendChild(chip);
+});
+</script>
+</body>
+</html>

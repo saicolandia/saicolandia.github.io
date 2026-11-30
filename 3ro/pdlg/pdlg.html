@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🧠 Mapa Interactivo · Subjetividad, Grupos y Poder</title>
+<style>
+  :root{
+    --bg:#0b0e15;
+    --bg-soft:#121826;
+    --card:rgba(255,255,255,.045);
+    --card-hover:rgba(255,255,255,.075);
+    --stroke:rgba(255,255,255,.10);
+    --stroke-soft:rgba(255,255,255,.06);
+    --txt:#e9edf5;
+    --muted:#98a3bb;
+    --accent:#8b5cff;
+    --radius:20px;
+  }
+
+  *{box-sizing:border-box;}
+
+  html{scroll-behavior:smooth;}
+
+  body{
+    margin:0;
+    min-height:100vh;
+    font-family:"Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+    color:var(--txt);
+    background:
+      radial-gradient(1100px 600px at 12% -8%, rgba(139,92,255,.20), transparent 60%),
+      radial-gradient(900px 600px at 92% 4%, rgba(0,209,178,.14), transparent 60%),
+      radial-gradient(900px 700px at 50% 110%, rgba(255,110,160,.12), transparent 60%),
+      linear-gradient(180deg,#0b0e15 0%, #0d1220 45%, #0b0e15 100%);
+    background-attachment:fixed;
+    padding:0 0 90px;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  /* ================= HEADER ================= */
+  header.top{
+    position:sticky;
+    top:0;
+    z-index:50;
+    padding:22px clamp(14px,3vw,40px) 16px;
+    backdrop-filter:blur(16px);
+    background:linear-gradient(180deg, rgba(11,14,21,.94), rgba(11,14,21,.72) 70%, rgba(11,14,21,0));
+    border-bottom:1px solid var(--stroke-soft);
+  }
+
+  .title-wrap{
+    max-width:1400px;
+    margin:0 auto;
+  }
+
+  h1{
+    margin:0 0 4px;
+    font-size:clamp(1.4rem,3.4vw,2.35rem);
+    letter-spacing:-.5px;
+    line-height:1.15;
+    display:flex;
+    align-items:center;
+    gap:.5rem;
+    flex-wrap:wrap;
+  }
+
+  h1 .brain{
+    font-size:clamp(1.9rem,4.6vw,2.9rem);
+    filter:drop-shadow(0 0 18px rgba(139,92,255,.75));
+    animation:pulse 3.4s ease-in-out infinite;
+  }
+
+  @keyframes pulse{
+    0%,100%{transform:scale(1) rotate(0deg);}
+    50%{transform:scale(1.09) rotate(-4deg);}
+  }
+
+  .subtitle{
+    margin:0 0 16px;
+    color:var(--muted);
+    font-size:clamp(.82rem,1.6vw,1rem);
+    letter-spacing:.4px;
+  }
+
+  .toolbar{
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+    align-items:center;
+  }
+
+  .search-box{
+    position:relative;
+    flex:1 1 320px;
+    min-width:220px;
+  }
+
+  .search-box span{
+    position:absolute;
+    left:14px;
+    top:50%;
+    transform:translateY(-50%);
+    font-size:1.15rem;
+    pointer-events:none;
+    opacity:.85;
+  }
+
+  input[type="search"]{
+    width:100%;
+    padding:13px 16px 13px 44px;
+    border-radius:14px;
+    border:1px solid var(--stroke);
+    background:rgba(255,255,255,.05);
+    color:var(--txt);
+    font-size:.98rem;
+    font-family:inherit;
+    outline:none;
+    transition:.25s;
+  }
+
+  input[type="search"]::placeholder{color:#6f7b93;}
+
+  input[type="search"]:focus{
+    border-color:rgba(139,92,255,.7);
+    background:rgba(139,92,255,.09);
+    box-shadow:0 0 0 4px rgba(139,92,255,.14);
+  }
+
+  button.btn{
+    cursor:pointer;
+    font-family:inherit;
+    font-size:.9rem;
+    font-weight:600;
+    color:var(--txt);
+    padding:12px 16px;
+    border-radius:14px;
+    border:1px solid var(--stroke);
+    background:rgba(255,255,255,.05);
+    transition:.2s;
+    white-space:nowrap;
+    display:inline-flex;
+    align-items:center;
+    gap:.45rem;
+  }
+
+  button.btn:hover{
+    background:rgba(255,255,255,.12);
+    border-color:rgba(255,255,255,.25);
+    transform:translateY(-2px);
+  }
+
+  button.btn:active{transform:translateY(0) scale(.98);}
+
+  button.btn.primary{
+    background:linear-gradient(135deg,#8b5cff,#5f7cff);
+    border-color:transparent;
+    box-shadow:0 8px 26px -10px rgba(139,92,255,.9);
+  }
+
+  button.btn.primary:hover{
+    background:linear-gradient(135deg,#9d74ff,#6f8aff);
+  }
+
+  .stats{
+    max-width:1400px;
+    margin:12px auto 0;
+    font-size:.8rem;
+    color:var(--muted);
+    letter-spacing:.3px;
+    display:flex;
+    gap:14px;
+    flex-wrap:wrap;
+  }
+
+  .stats b{color:#c9b6ff;font-weight:700;}
+
+  /* ================= GRID ================= */
+  main{
+    max-width:1400px;
+    margin:0 auto;
+    padding:clamp(18px,3vw,34px) clamp(14px,3vw,40px) 0;
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(370px,1fr));
+    gap:22px;
+    align-items:start;
+  }
+
+  /* ================= CARD ================= */
+  .card{
+    position:relative;
+    background:var(--card);
+    border:1px solid var(--stroke);
+    border-radius:var(--radius);
+    overflow:hidden;
+    transition:transform .3s cubic-bezier(.2,.8,.3,1), box-shadow .3s, border-color .3s, opacity .3s;
+    animation:rise .45s backwards cubic-bezier(.2,.8,.3,1);
+  }
+
+  @keyframes rise{
+    from{opacity:0;transform:translateY(22px) scale(.97);}
+    to{opacity:1;transform:none;}
+  }
+
+  .card::before{
+    content:"";
+    position:absolute;
+    inset:0 0 auto 0;
+    height:4px;
+    background:linear-gradient(90deg,var(--c),transparent 85%);
+    opacity:.95;
+  }
+
+  .card::after{
+    content:"";
+    position:absolute;
+    inset:-40% -60% auto auto;
+    width:230px;height:230px;
+    background:radial-gradient(circle,var(--c),transparent 68%);
+    opacity:.14;
+    pointer-events:none;
+    transition:opacity .35s;
+  }
+
+  .card:hover{
+    transform:translateY(-4px);
+    border-color:color-mix(in srgb, var(--c) 45%, transparent);
+    box-shadow:0 22px 48px -26px var(--c), 0 0 0 1px rgba(255,255,255,.03);
+  }
+
+  .card:hover::after{opacity:.26;}
+
+  .card-head{
+    position:relative;
+    display:flex;
+    align-items:center;
+    gap:14px;
+    padding:20px 20px 16px;
+    cursor:pointer;
+    user-select:none;
+  }
+
+  .card-head:focus-visible{
+    outline:2px solid var(--c);
+    outline-offset:-4px;
+    border-radius:var(--radius);
+  }
+
+  .big-emoji{
+    font-size:2.6rem;
+    line-height:1;
+    filter:drop-shadow(0 6px 16px rgba(0,0,0,.55));
+    transition:transform .35s cubic-bezier(.2,.8,.3,1.4);
+  }
+
+  .card:hover .big-emoji{transform:scale(1.14) rotate(-6deg);}
+
+  .card-head .meta{flex:1;min-width:0;}
+
+  .card-head h2{
+    margin:0;
+    font-size:1.16rem;
+    letter-spacing:-.3px;
+    line-height:1.25;
+  }
+
+  .card-head .tagline{
+    margin:3px 0 0;
+    font-size:.75rem;
+    color:var(--muted);
+    letter-spacing:.35px;
+    text-transform:uppercase;
+    font-weight:600;
+  }
+
+  .num{
+    position:absolute;
+    top:14px;
+    right:16px;
+    font-size:.72rem;
+    font-weight:800;
+    color:var(--c);
+    background:color-mix(in srgb, var(--c) 16%, transparent);
+    border:1px solid color-mix(in srgb, var(--c) 34%, transparent);
+    border-radius:999px;
+    padding:3px 9px;
+    letter-spacing:.5px;
+  }
+
+  .chevron-card{
+    font-size:.9rem;
+    color:var(--muted);
+    transition:transform .3s;
+  }
+
+  .card.collapsed .chevron-card{transform:rotate(-90deg);}
+
+  /* ================= CONCEPTS ================= */
+  .concepts{
+    display:grid;
+    grid-template-rows:1fr;
+    transition:grid-template-rows .4s cubic-bezier(.3,.9,.3,1);
+    padding:0 14px;
+  }
+
+  .card.collapsed .concepts{grid-template-rows:0fr;}
+
+  .concepts-inner{
+    overflow:hidden;
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+    padding-bottom:16px;
+  }
+
+  .concept{
+    border:1px solid var(--stroke-soft);
+    border-radius:14px;
+    background:rgba(255,255,255,.028);
+    transition:background .25s, border-color .25s, box-shadow .25s;
+    overflow:hidden;
+  }
+
+  .concept:hover{
+    background:rgba(255,255,255,.06);
+    border-color:color-mix(in srgb, var(--c) 30%, transparent);
+  }
+
+  .concept.open{
+    background:color-mix(in srgb, var(--c) 9%, rgba(255,255,255,.03));
+    border-color:color-mix(in srgb, var(--c) 40%, transparent);
+    box-shadow:0 10px 26px -20px var(--c);
+  }
+
+  .concept-head{
+    width:100%;
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:12px 14px;
+    background:none;
+    border:0;
+    color:inherit;
+    font-family:inherit;
+    font-size:.95rem;
+    font-weight:650;
+    text-align:left;
+    cursor:pointer;
+    line-height:1.3;
+  }
+
+  .concept-head:focus-visible{
+    outline:2px solid var(--c);
+    outline-offset:-3px;
+    border-radius:14px;
+  }
+
+  .ce{
+    font-size:1.55rem;
+    line-height:1;
+    flex-shrink:0;
+    transition:transform .3s cubic-bezier(.2,.8,.3,1.4);
+  }
+
+  .concept:hover .ce{transform:scale(1.18);}
+
+  .ct{flex:1;}
+
+  .chev{
+    color:var(--muted);
+    font-size:.95rem;
+    transition:transform .3s;
+    flex-shrink:0;
+  }
+
+  .concept.open .chev{transform:rotate(90deg);color:var(--c);}
+
+  .concept-body{
+    display:grid;
+    grid-template-rows:0fr;
+    transition:grid-template-rows .35s cubic-bezier(.3,.9,.3,1);
+  }
+
+  .concept.open .concept-body{grid-template-rows:1fr;}
+
+  .concept-body > div{overflow:hidden;}
+
+  .concept-body p{
+    margin:0;
+    padding:0 16px 14px 52px;
+    font-size:.88rem;
+    line-height:1.62;
+    color:#c6cee0;
+    white-space:pre-line;
+  }
+
+  mark{
+    background:linear-gradient(180deg, rgba(255,214,102,.35), rgba(255,214,102,.18));
+    color:#ffe8a8;
+    border-radius:4px;
+    padding:0 3px;
+    font-weight:700;
+  }
+
+  /* ================= EMPTY ================= */
+  .empty{
+    grid-column:1/-1;
+    text-align:center;
+    padding:70px 20px;
+    color:var(--muted);
+    animation:rise .35s;
+  }
+
+  .empty .big{font-size:4rem;display:block;margin-bottom:14px;opacity:.75;}
+
+  .empty p{margin:0;font-size:1rem;}
+
+  /* ================= FLASH ================= */
+  @keyframes flash{
+    0%,100%{box-shadow:0 0 0 0 rgba(255,214,102,0);}
+    30%{box-shadow:0 0 0 5px rgba(255,214,102,.55);}
+    60%{box-shadow:0 0 0 2px rgba(255,214,102,.35);}
+  }
+
+  .flash{animation:flash 1.3s ease-out 2;}
+
+  /* ================= FOOTER ================= */
+  footer{
+    max-width:1400px;
+    margin:44px auto 0;
+    padding:22px clamp(14px,3vw,40px) 0;
+    color:#5d6880;
+    font-size:.78rem;
+    text-align:center;
+    border-top:1px solid var(--stroke-soft);
+    letter-spacing:.4px;
+  }
+
+  /* ================= TOP BUTTON ================= */
+  #toTop{
+    position:fixed;
+    right:20px;
+    bottom:20px;
+    width:52px;height:52px;
+    border-radius:50%;
+    border:1px solid var(--stroke);
+    background:rgba(20,26,40,.9);
+    backdrop-filter:blur(10px);
+    color:var(--txt);
+    font-size:1.35rem;
+    cursor:pointer;
+    display:grid;
+    place-items:center;
+    opacity:0;
+    pointer-events:none;
+    transition:.3s;
+    z-index:60;
+  }
+
+  #toTop.show{opacity:1;pointer-events:auto;}
+  #toTop:hover{background:rgba(139,92,255,.35);transform:translateY(-3px);}
+
+  @media (max-width:640px){
+    main{grid-template-columns:1fr;}
+    .concept-body p{padding-left:16px;}
+    .big-emoji{font-size:2.15rem;}
+    .toolbar button.btn{flex:1 1 auto;justify-content:center;}
+  }
+
+  @media (prefers-reduced-motion:reduce){
+    *{animation:none !important;transition:none !important;}
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="title-wrap">
+    <h1><span class="brain">🧠</span> Mapa Interactivo de Conceptos</h1>
+    <p class="subtitle">🔎 Subjetividad · Grupos · Poder · Imaginario · Dispositivo — 11 autores, 35 conceptos</p>
+
+    <div class="toolbar">
+      <label class="search-box">
+        <span>🔍</span>
+        <input id="search" type="search" placeholder="Buscar concepto, autor o palabra clave…" autocomplete="off">
+      </label>
+      <button class="btn" id="expandAll">🔽 Expandir todo</button>
+      <button class="btn" id="collapseAll">🔼 Contraer todo</button>
+      <button class="btn primary" id="random">🎲 Concepto al azar</button>
+    </div>
+
+    <div class="stats" id="stats"></div>
+  </div>
+</header>
+
+<main id="grid"></main>
+
+<footer>
+  ✨ Material de estudio interactivo · Hacé clic en cada autor y en cada concepto para desplegar la información.
+</footer>
+
+<button id="toTop" title="Volver arriba" aria-label="Volver arriba">⬆️</button>
+
+<script>
+/* ============================================================
+   DATOS
+   ============================================================ */
+const AUTHORS = [
+  {
+    n:1, name:"Michel Foucault", emoji:"🕸️", color:"#ff7a8a",
+    tag:"Dispositivo · Poder-Saber · Subjetivación",
+    concepts:[
+      { t:"Dispositivo", e:"🕸️",
+        d:"Red heterogénea que vincula discursos, instituciones, reglamentos, leyes, instalaciones arquitectónicas y enunciados científicos (tanto lo dicho como lo no-dicho). Su función principal es responder a una urgencia histórica articulando relaciones de saber y poder." },
+      { t:"Modos de subjetivación", e:"🧬",
+        d:"Procesos socio-históricos heterogéneos mediante los cuales los discursos y las prácticas de una época producen y constituyen las formas de ser sujeto." },
+      { t:"Poder-Saber", e:"⚡",
+        d:"Relación interdependiente donde el poder no se posee sino que se ejerce en acto, siendo de carácter estrictamente productivo (fabrica sujetos, placeres y discursos), mientras el saber organiza regímenes de verdad." },
+      { t:"Prácticas de sí", e:"🪞",
+        d:"Acciones voluntarias y reflexivas con las que los sujetos transforman sus propios modos de vida, padecimientos y formas de vincularse, abriendo puntos de resistencia." }
+    ]
+  },
+  {
+    n:2, name:"Cornelius Castoriadis", emoji:"🌀", color:"#5ec8ff",
+    tag:"Imaginario radical · Autonomía",
+    concepts:[
+      { t:"Elucidación crítica", e:"🔍",
+        d:"Trabajo del pensamiento por el cual las personas intentan «pensar lo que hacen y saber lo que piensan». Es una herramienta operativa para desnaturalizar y desmontar las significaciones sociales imaginarias." },
+      { t:"Imaginario Social (Instituyente e Instituido)", e:"🌊",
+        d:"Capacidad de creación e invención radical de sentido (ex nihilo). Lo instituyente (imaginario radical) crea nuevos organizadores de sentido; lo instituido (imaginario efectivo) los consolida para mantener cohesionada a la sociedad." },
+      { t:"Significaciones Sociales Imaginarias", e:"🗺️",
+        d:"Organizadores de sentido creados por el colectivo anónimo que determinan lo que es real, legítimo, valioso o prohibido en una sociedad dada." },
+      { t:"Irreductibilidad Psique-Sociedad", e:"♾️",
+        d:"Postulado que sostiene que la psique y la sociedad son dos instancias indisociables pero imposibles de reducir una a la otra." }
+    ]
+  },
+  {
+    n:3, name:"Ana María Fernández", emoji:"🧶", color:"#ffb457",
+    tag:"Nudo grupal · Multiplicidad",
+    concepts:[
+      { t:"Campo de problemáticas / Nudo grupal", e:"🪢",
+        d:"Concepción que rechaza al grupo como una entidad cerrada o aislada (objeto discreto), definiéndolo como un nudo atravesado por múltiples inscripciones (políticas, deseantes, sociales, económicas e institucionales)." },
+      { t:"Tres Momentos Epistémicos", e:"🪜",
+        d:"Esquema genealógico que organiza la producción teórica sobre lo grupal:\n\n1.º Momento — «El todo es más que la suma de las partes» (Mayo, Lewin, Moreno).\n2.º Momento — «Los organizadores psíquicos grupales» (Bion, Anzieu, Kaës, Pichon-Rivière).\n3.º Momento — «El agotamiento del objeto discreto» (lógicas de la multiplicidad y transdisciplina)." },
+      { t:"El Resto / Exceso inasimilable", e:"✨",
+        d:"Residuo singular o colectivo que no puede ser disciplinado ni capturado por lo socialmente instituido, operando como punto de resistencia y creación." },
+      { t:"Imaginario Grupal", e:"🌈",
+        d:"Trama de imágenes, mitos de origen y figuras comunitarias que inventa un número numerable de personas a lo largo de su historia compartida." }
+    ]
+  },
+  {
+    n:4, name:"Silvia Bleichmar", emoji:"🧠", color:"#b78bff",
+    tag:"Psiquismo · Subjetividad · Asimetría",
+    concepts:[
+      { t:"Constitución del Psiquismo", e:"🧠",
+        d:"Proceso regulado por variables universales y antropológicas (inconsciente, pulsión, represión, defensas) que estructuran el aparato psíquico." },
+      { t:"Producción de Subjetividad", e:"🏗️",
+        d:"Construcción socio-histórica, política e ideológica que pauta los contenidos, roles, representaciones e ideales de los sujetos en una época determinada." },
+      { t:"Asimetría Estructurante", e:"⬆️⬇️",
+        d:"Desigualdad originaria de poder, saber y estructura entre el adulto (poseedor de un inconsciente sexual) y el niño/a prematuro/a, la cual posibilita la implantación de la sexualidad y la formación del psiquismo infantil." }
+    ]
+  },
+  {
+    n:5, name:"Kurt Lewin", emoji:"🧲", color:"#4ee0a8",
+    tag:"Teoría del campo · Cambio social",
+    concepts:[
+      { t:"Teoría del Campo", e:"🧲",
+        d:"Explicación de la conducta a partir de la estructura constituida por la persona y su ambiente en un momento dado, funcionando como un sistema de fuerzas en equilibrio." },
+      { t:"Equilibrio Casi-Estacionario", e:"⚖️",
+        d:"Estado dinámico de balance entre fuerzas antagónicas que mantienen estable un comportamiento o hábito social." },
+      { t:"Decisión de Grupo", e:"🗳️",
+        d:"Proceso de debate y compromiso colectivo demostrado experimentalmente como más eficaz para modificar conductas que las conferencias o mandatos individuales." },
+      { t:"Fases del Cambio Social", e:"🔄",
+        d:"Secuencia de transformación de normas sociales dividida en tres etapas: descongelación, desplazamiento (cambio) y congelación de la nueva norma." },
+      { t:"Investigación-Acción (Action Research)", e:"🔎",
+        d:"Metodología orientada a estudiar problemas de la realidad social articulando la elaboración teórica con la intervención directa en la comunidad." }
+    ]
+  },
+  {
+    n:6, name:"Regina Benevides", emoji:"⚙️", color:"#ff8fd0",
+    tag:"Grupo-máquina · Desterritorialización",
+    concepts:[
+      { t:"Grupo-Dispositivo (o Grupo-Máquina)", e:"⚙️",
+        d:"Reconceptuación del grupo no como una estructura estática en equilibrio, sino como un catalizador existencial y herramienta de desterritorialización que provoca acontecimientos e invención de sentidos." },
+      { t:"Deconstrucción de la antítesis Individuo-Grupo", e:"🔀",
+        d:"Crítica a las posturas tradicionales que reducen la subjetividad a lo privado o al grupo como una entidad totalizadora («lógica del Uno»)." },
+      { t:"Tiempo Maquínico", e:"⏳",
+        d:"Temporalidad irreversible guiada por la intensidad, el corte y la irrupción de acontecimientos, en oposición al tiempo cronológico y espacializado tradicional." }
+    ]
+  },
+  {
+    n:7, name:"Gilles Deleuze y Félix Guattari", emoji:"🌿", color:"#7ee787",
+    tag:"Rizoma · Singularización · Control",
+    concepts:[
+      { t:"Rizoma / Multiplicidad", e:"🌿",
+        d:"Modelo conceptual no jerárquico que rompe con la linealidad binaria y el pensamiento de lo «Uno», promoviendo conexiones en red mediante lógicas del «Y» y del «entre»." },
+      { t:"Singularización", e:"💫",
+        d:"Proceso de reapropiación del deseo y creación de modos de existencia propios frente a la alienación y serialización de la subjetividad." },
+      { t:"Sociedades de Control (Deleuze)", e:"📊",
+        d:"Transformación de la sociedad disciplinaria hacia mecanismos de dominación abiertos, continuos y modulados por datos, consumo y cifras («dividuos»)." }
+    ]
+  },
+  {
+    n:8, name:"Giorgio Agamben", emoji:"📱", color:"#ff6f61",
+    tag:"Dispositivo · Desubjetivación",
+    concepts:[
+      { t:"Dispositivo (Ampliación)", e:"📱",
+        d:"Cualquier mecanismo (prisión, celular, lenguaje, hábitos) que posee la capacidad de capturar, orientar, modelar y asegurar los gestos o conductas de los seres vivos." },
+      { t:"Desubjetivación", e:"🫥",
+        d:"Proceso contemporáneo por el cual los dispositivos anulan al sujeto mientras le otorgan una identidad simulada o un perfil estandarizado." }
+    ]
+  },
+  {
+    n:9, name:"Elton Mayo", emoji:"🏭", color:"#f2c14e",
+    tag:"Hawthorne · Grupo informal",
+    concepts:[
+      { t:"Grupo Informal", e:"☕",
+        d:"Descubrimiento realizado en las investigaciones de la fábrica Hawthorne que demostró que el rendimiento laboral depende más del clima afectivo y del sentido de pertenencia al grupo espontáneo que de las condiciones físicas o económicas." }
+    ]
+  },
+  {
+    n:10, name:"Didier Anzieu y René Kaës", emoji:"🎭", color:"#9ad5ff",
+    tag:"Escuela Francesa de Psicoanálisis Grupal",
+    concepts:[
+      { t:"Aparato Psíquico Grupal (Kaës)", e:"🧩",
+        d:"Construcción intermedia y paradójica que efectúan los miembros de un grupo articulando sus grupos psíquicos internos con los modelos socioculturales." },
+      { t:"Ilusión Grupal (Anzieu)", e:"🎭",
+        d:"Vivencia compartida de unidad e idealización del grupo que funciona como realización imaginaria de un deseo y defensa contra la angustia." },
+      { t:"Garantes Metapsíquicos / Metasociales (Kaës)", e:"🏛️",
+        d:"Marcos e instituciones sociales que aseguran el encuadramiento, los contratos y las alianzas necesarias para el desarrollo de la vida psíquica." }
+    ]
+  },
+  {
+    n:11, name:"Enrique Pichon-Rivière", emoji:"🔗", color:"#c0a3ff",
+    tag:"ECRO · Grupo operativo · Vínculo",
+    concepts:[
+      { t:"ECRO (Esquema Conceptual, Referencial y Operativo)", e:"🗂️",
+        d:"Conjunto organizado de conceptos teóricos destinado a abordar y operar sobre un segmento de la realidad." },
+      { t:"Grupo Operativo", e:"🎯",
+        d:"Dispositivo de trabajo centrado en una tarea explícita e implícita para resolver las ansiedades básicas (paranoide —miedo al ataque— y depresiva —miedo a la pérdida—)." },
+      { t:"Grupo Interno / Vínculo", e:"🔗",
+        d:"Reconstrucción psíquica interiorizada de la trama de relaciones intersubjetivas que orienta las acciones del sujeto hacia los demás." }
+    ]
+  }
+];
+
+const TOTAL_CONCEPTS = AUTHORS.reduce((a,x)=>a+x.concepts.length,0);
+
+/* ============================================================
+   UTILIDADES
+   ============================================================ */
+const esc = s => s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const norm = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+
+function diacriticRegex(q){
+  const map = {a:'[aáàäâ]', e:'[eéèëê]', i:'[iíìïî]', o:'[oóòöô]', u:'[uúùüû]', n:'[nñ]', c:'[cç]'};
+  const pat = q.split('').map(ch=>{
+    const low = ch.toLowerCase();
+    if(map[low]) return map[low];
+    return ch.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  }).join('');
+  try { return new RegExp('(' + pat + ')', 'gi'); }
+  catch(e){ return null; }
+}
+
+function highlight(text, q){
+  const safe = esc(text);
+  if(!q) return safe;
+  const rx = diacriticRegex(q);
+  if(!rx) return safe;
+  return safe.replace(rx, '<mark>$1</mark>');
+}
+
+/* ============================================================
+   RENDER
+   ============================================================ */
+const grid = document.getElementById('grid');
+const statsEl = document.getElementById('stats');
+const searchEl = document.getElementById('search');
+
+function buildCard(author, idx){
+  const card = document.createElement('article');
+  card.className = 'card';
+  card.style.setProperty('--c', author.color);
+  card.style.animationDelay = (idx * 45) + 'ms';
+  card.dataset.author = norm(author.name);
+
+  const head = document.createElement('div');
+  head.className = 'card-head';
+  head.tabIndex = 0;
+  head.setAttribute('role','button');
+  head.setAttribute('aria-expanded','true');
+  head.innerHTML = `
+    <span class="big-emoji">${author.emoji}</span>
+    <div class="meta">
+      <h2>${esc(author.name)}</h2>
+      <p class="tagline">${esc(author.tag)}</p>
+    </div>
+    <span class="num">#${author.n}</span>
+    <span class="chevron-card">▼</span>
+  `;
+
+  const toggleCard = () => {
+    card.classList.toggle('collapsed');
+    head.setAttribute('aria-expanded', String(!card.classList.contains('collapsed')));
+  };
+  head.addEventListener('click', toggleCard);
+  head.addEventListener('keydown', e => {
+    if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); toggleCard(); }
+  });
+
+  const wrap = document.createElement('div');
+  wrap.className = 'concepts';
+  const inner = document.createElement('div');
+  inner.className = 'concepts-inner';
+
+  author.concepts.forEach((c, i) => {
+    const item = document.createElement('div');
+    item.className = 'concept';
+    item.dataset.search = norm(author.name + ' ' + author.tag + ' ' + c.t + ' ' + c.d);
+    item.dataset.title = norm(c.t);
+
+    const btn = document.createElement('button');
+    btn.className = 'concept-head';
+    btn.type = 'button';
+    btn.setAttribute('aria-expanded','false');
+    btn.innerHTML = `
+      <span class="ce">${c.e}</span>
+      <span class="ct">${esc(c.t)}</span>
+      <span class="chev">›</span>
+    `;
+
+    const body = document.createElement('div');
+    body.className = 'concept-body';
+    body.innerHTML = `<div><p>${esc(c.d)}</p></div>`;
+
+    btn.addEventListener('click', () => {
+      const open = item.classList.toggle('open');
+      btn.setAttribute('aria-expanded', String(open));
+    });
+
+    item.appendChild(btn);
+    item.appendChild(body);
+    inner.appendChild(item);
+  });
+
+  wrap.appendChild(inner);
+  card.appendChild(head);
+  card.appendChild(wrap);
+  return card;
+}
+
+function renderAll(){
+  grid.innerHTML = '';
+  AUTHORS.forEach((a,i) => grid.appendChild(buildCard(a,i)));
+  updateStats(TOTAL_CONCEPTS, AUTHORS.length);
+}
+
+/* ============================================================
+   ESTADÍSTICAS
+   ============================================================ */
+function updateStats(concepts, authors, searching){
+  statsEl.innerHTML = searching
+    ? `🔎 <span><b>${concepts}</b> concepto${concepts===1?'':'s'} encontrado${concepts===1?'':'s'} en <b>${authors}</b> autor${authors===1?'':'es'}</span>`
+    : `📚 <span><b>${authors}</b> autores</span> · 🧩 <span><b>${concepts}</b> conceptos</span> · 💡 Hacé clic para explorar`;
+}
+
+/* ============================================================
+   BÚSQUEDA
+   ============================================================ */
+let searchTimer = null;
+searchEl.addEventListener('input', () => {
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(applySearch, 130);
+});
+
+function applySearch(){
+  const raw = searchEl.value.trim();
+  const q = norm(raw);
+  const cards = [...grid.querySelectorAll('.card')];
+  let visibleConcepts = 0;
+  let visibleAuthors = 0;
+
+  cards.forEach(card => {
+    const authorMatch = !q || card.dataset.author.includes(q);
+    let shown = 0;
+
+    card.querySelectorAll('.concept').forEach(item => {
+      const match = !q || authorMatch || item.dataset.search.includes(q);
+      item.style.display = match ? '' : 'none';
+      if(match){
+        shown++;
+        if(q){
+          // resaltar y abrir automáticamente
+          const titleEl = item.querySelector('.ct');
+          const bodyEl  = item.querySelector('.concept-body p');
+          const c = AUTHORS.find(a => norm(a.name) === card.dataset.author);
+          const concept = c.concepts.find(x => norm(x.t) === item.dataset.title);
+          if(concept){
+            titleEl.innerHTML = highlight(concept.t, raw);
+            bodyEl.innerHTML  = highlight(concept.d, raw);
+          }
+          item.classList.add('open');
+          item.querySelector('.concept-head').setAttribute('aria-expanded','true');
+        } else {
+          // restaurar texto original sin resaltado
+          const c = AUTHORS.find(a => norm(a.name) === card.dataset.author);
+          const concept = c.concepts.find(x => norm(x.t) === item.dataset.title);
+          if(concept){
+            item.querySelector('.ct').textContent = concept.t;
+            item.querySelector('.concept-body p').textContent = concept.d;
+          }
+        }
+      }
+    });
+
+    const showCard = shown > 0;
+    card.style.display = showCard ? '' : 'none';
+    if(showCard){
+      visibleAuthors++;
+      visibleConcepts += shown;
+      card.classList.remove('collapsed');
+      card.querySelector('.card-head').setAttribute('aria-expanded','true');
+    }
+  });
+
+  // Mensaje vacío
+  let empty = grid.querySelector('.empty');
+  if(visibleConcepts === 0){
+    if(!empty){
+      empty = document.createElement('div');
+      empty.className = 'empty';
+      empty.innerHTML = `<span class="big">🤷‍♀️</span><p>No se encontraron resultados para «<b>${esc(raw)}</b>».<br>Probá con otra palabra, autor o concepto.</p>`;
+      grid.appendChild(empty);
+    }
+  } else if(empty){
+    empty.remove();
+  }
+
+  updateStats(visibleConcepts, visibleAuthors, !!q);
+}
+
+/* ============================================================
+   BOTONES GLOBALES
+   ============================================================ */
+document.getElementById('expandAll').addEventListener('click', () => {
+  grid.querySelectorAll('.card').forEach(card => {
+    card.classList.remove('collapsed');
+    card.querySelector('.card-head').setAttribute('aria-expanded','true');
+    card.querySelectorAll('.concept').forEach(item => {
+      item.classList.add('open');
+      item.querySelector('.concept-head').setAttribute('aria-expanded','true');
+    });
+  });
+});
+
+document.getElementById('collapseAll').addEventListener('click', () => {
+  grid.querySelectorAll('.card').forEach(card => {
+    card.classList.add('collapsed');
+    card.querySelector('.card-head').setAttribute('aria-expanded','false');
+    card.querySelectorAll('.concept').forEach(item => {
+      item.classList.remove('open');
+      item.querySelector('.concept-head').setAttribute('aria-expanded','false');
+    });
+  });
+});
+
+/* ============================================================
+   CONCEPTO AL AZAR
+   ============================================================ */
+document.getElementById('random').addEventListener('click', () => {
+  // limpiar búsqueda para garantizar visibilidad
+  if(searchEl.value){
+    searchEl.value = '';
+    applySearch();
+  }
+
+  const cards = [...grid.querySelectorAll('.card')].filter(c => c.style.display !== 'none');
+  const card = cards[Math.floor(Math.random()*cards.length)];
+  const items = [...card.querySelectorAll('.concept')];
+  const item = items[Math.floor(Math.random()*items.length)];
+
+  card.classList.remove('collapsed');
+  card.querySelector('.card-head').setAttribute('aria-expanded','true');
+
+  card.scrollIntoView({behavior:'smooth', block:'center'});
+
+  setTimeout(() => {
+    item.classList.add('open');
+    item.querySelector('.concept-head').setAttribute('aria-expanded','true');
+    item.classList.remove('flash');
+    void item.offsetWidth;
+    item.classList.add('flash');
+    setTimeout(() => item.classList.remove('flash'), 2800);
+  }, 420);
+});
+
+/* ============================================================
+   VOLVER ARRIBA
+   ============================================================ */
+const toTop = document.getElementById('toTop');
+window.addEventListener('scroll', () => {
+  toTop.classList.toggle('show', window.scrollY > 500);
+}, {passive:true});
+toTop.addEventListener('click', () => window.scrollTo({top:0, behavior:'smooth'}));
+
+/* ============================================================
+   ATAJOS DE TECLADO
+   ============================================================ */
+document.addEventListener('keydown', e => {
+  if(e.key === '/' && document.activeElement !== searchEl){
+    e.preventDefault();
+    searchEl.focus();
+  }
+  if(e.key === 'Escape' && document.activeElement === searchEl){
+    searchEl.value = '';
+    applySearch();
+    searchEl.blur();
+  }
+});
+
+/* ============================================================
+   INICIO
+   ============================================================ */
+renderAll();
+</script>
+</body>
+</html>

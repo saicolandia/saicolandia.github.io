@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Concepto → Autor · Psicología de los Grupos</title>
+<style>
+:root{--paper:#F2EBDD;--ink:#1A1A1A;--c1:#D62828;--on1:#fff;--c2:#F7B500;--on2:#1A1A1A;--c3:#1D4E89;--on3:#fff;--ok:#2E7D32;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#14161A;--ink:#F2EBDD;--c1:#E4443A;--on1:#14161A;--c2:#F2B705;--on2:#14161A;--c3:#4C8DD6;--on3:#14161A;--ok:#6FCF73}}
+:root[data-theme="dark"]{--paper:#14161A;--ink:#F2EBDD;--c1:#E4443A;--on1:#14161A;--c2:#F2B705;--on2:#14161A;--c3:#4C8DD6;--on3:#14161A;--ok:#6FCF73}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.4 "Futura","Avenir Next","Century Gothic","Trebuchet MS",system-ui,sans-serif}
+[hidden]{display:none!important}
+.w{max-width:980px;margin:0 auto;padding:16px}
+.hero{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:3px solid var(--ink);padding-bottom:12px}
+h1{margin:0;font:clamp(2rem,7vw,3.6rem)/.95 "Impact","Haettenschweiler","Arial Narrow Bold",system-ui,sans-serif;text-transform:uppercase;letter-spacing:.01em}
+.sub{margin:6px 0 0;font-size:.95rem}
+.shapes{display:flex;gap:6px;flex:none}
+.shapes i{display:block;width:34px;height:34px;border:3px solid var(--ink)}
+.shapes i:nth-child(1){background:var(--c1);border-radius:50%}
+.shapes i:nth-child(2){background:var(--c2)}
+.shapes i:nth-child(3){background:var(--c3);clip-path:polygon(50% 0,100% 100%,0 100%);border:0}
+.leg{display:flex;gap:14px;flex-wrap:wrap;margin:10px 0;font-size:.85rem;font-weight:700}
+.leg b{display:inline-block;width:14px;height:14px;border:2px solid var(--ink);margin-right:5px;vertical-align:-2px}
+.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:12px 0}
+.st{border:3px solid var(--ink);box-shadow:3px 3px 0 var(--ink);padding:6px 8px;text-align:center;font-size:.7rem;font-weight:700;text-transform:uppercase}
+.st strong{display:block;font:1.7rem/1 "Impact","Haettenschweiler",system-ui,sans-serif}
+#msg{min-height:3.2em;border-left:10px solid var(--c2);padding:6px 10px;margin:10px 0;font-weight:600}
+#msg.ok{border-color:var(--ok)}#msg.bad{border-color:var(--c1)}
+h2{margin:18px 0 8px;font-size:.85rem;letter-spacing:.14em;text-transform:uppercase}
+.grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.chip{border:3px solid var(--ink);box-shadow:3px 3px 0 var(--ink);padding:10px;font-weight:700;min-height:58px;display:flex;align-items:center;cursor:grab;user-select:none;-webkit-user-select:none}
+.m1{background:var(--c1);color:var(--on1)}.m2{background:var(--c2);color:var(--on2)}
+.chip.sel{outline:4px solid var(--ink);outline-offset:2px;transform:translate(2px,2px);box-shadow:none}
+.chip.drag{opacity:.45}
+.chip.shake{animation:sh .4s}
+@keyframes sh{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.auth{font:inherit;color:var(--ink);text-align:left;background:var(--paper);border:3px solid var(--ink);border-top:10px solid var(--c3);padding:8px 10px;min-height:118px;display:flex;flex-direction:column;gap:2px;cursor:pointer}
+.ini{font:2.2rem/1 "Impact","Haettenschweiler",system-ui,sans-serif;color:var(--c3)}
+.nm{font-weight:700;font-size:.9rem}
+.got{display:flex;flex-wrap:wrap;gap:3px;margin-top:auto}
+.tag{font-size:.66rem;font-weight:700;padding:1px 4px;border:2px solid var(--ink)}
+.auth.over{background:var(--c2);color:var(--on2)}.auth.over .ini{color:var(--on2)}
+.auth.hit{animation:okf .6s}.auth.miss{animation:sh .4s;background:var(--c1);color:var(--on1)}
+.auth.miss .ini{color:var(--on1)}
+@keyframes okf{0%,60%{background:var(--ok);color:#fff}}
+:focus-visible{outline:4px solid var(--c3);outline-offset:2px}
+.chip:focus-visible{outline-color:var(--ink)}
+#end{margin:18px 0;border:3px solid var(--ink);box-shadow:5px 5px 0 var(--ink);background:var(--c3);color:var(--on3);padding:16px}
+#end h2{margin-top:0}
+button.go{font:inherit;font-weight:700;text-transform:uppercase;letter-spacing:.06em;background:var(--ink);color:var(--paper);border:3px solid var(--ink);padding:10px 16px;cursor:pointer;margin-top:12px}
+#end button.go{background:var(--paper);color:var(--ink)}
+.foot{margin-top:20px;font-size:.78rem;opacity:.8}
+@media(max-width:520px){.stats{grid-template-columns:repeat(3,1fr)}.shapes i{width:26px;height:26px}.grid{grid-template-columns:repeat(2,1fr)}#authors{grid-template-columns:repeat(3,1fr)}.nm{font-size:.75rem}.ini{font-size:1.7rem}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="w">
+<header class="hero">
+<div><h1>Concepto → Autor</h1><p class="sub">Arrastrá cada concepto al autor que lo formuló. También podés tocar el concepto y después el autor.</p></div>
+<div class="shapes" aria-hidden="true"><i></i><i></i><i></i></div>
+</header>
+<div class="leg"><span><b class="m1"></b>Módulo 1: herramientas de pensamiento</span><span><b class="m2"></b>Módulo 2: subjetividad</span></div>
+<div class="stats">
+<div class="st"><strong id="p">0</strong>Puntos</div>
+<div class="st"><strong id="h">0</strong>Aciertos</div>
+<div class="st"><strong id="x">0</strong>Errores</div>
+<div class="st"><strong id="k">0</strong>Racha</div>
+<div class="st"><strong id="r">12</strong>Restan</div>
+</div>
+<div id="msg" role="status" aria-live="polite"></div>
+<h2>Conceptos</h2>
+<div id="concepts" class="grid"></div>
+<h2>Autores</h2>
+<div id="authors" class="grid"></div>
+<div id="end" hidden><h2>Ronda completa</h2><p id="endtxt"></p><button class="go" id="again">Nueva ronda mezclada</button></div>
+<button class="go" id="shuffle">Mezclar de nuevo</button>
+<p class="foot">Basado en el plan de la cátedra y los apuntes del vault. Mejor puntaje en este navegador: <span id="best">0</span>.</p>
+</div>
+<script>
+const A={fe:"A. M. Fernández",ca:"Castoriadis",fo:"Foucault",dg:"Deleuze y Guattari",ka:"Käes",be:"Benevides",ze:"Zemelman",bl:"Bleichmar",bu:"Buzzella",fl:"García Fanlo",de:"Derrida",si:"Sibilia"};
+const C=[
+["Objeto discreto","fe",1,"Objeto autónomo, unívoco y no contradictorio, propio del positivismo."],
+["Campo de problemáticas","fe",1,"Lo grupal atravesado por múltiples inscripciones: deseantes, históricas, institucionales, políticas."],
+["Met-odhos","fe",1,"El método se arma al caminar, en circuitos de problematización recursiva."],
+["Imaginario grupal","fe",2,"Lo que cada grupo inventa (mito de origen, creencias) y lo vuelve más que un agrupamiento."],
+["Instituyente","ca",2,"Imaginario radical: invención de sentidos nuevos."],
+["Elucidación crítica","ca",1,"Pensar lo que se hace y saber lo que se piensa."],
+["Significaciones imaginarias sociales","ca",2,"Lo que hace que una sociedad se instituya y se cohesione."],
+["Psique y sociedad: irreductibles e indisociables","ca",2,"Inseparables, pero ninguna se reduce a la otra."],
+["Genealogía","fo",1,"Indaga cómo se constituyeron los saberes y a qué urgencias respondieron."],
+["Caja de herramientas","fo",1,"Las teorías como instrumentos, no como sistemas conceptuales cerrados."],
+["Saber-poder","fo",2,"Los dispositivos articulan saber y poder y producen subjetividad."],
+["Rizoma","dg",1,"Conexión y heterogeneidad: multiplicidad sin centro ni unidad."],
+["Cartografía vs. calco","dg",1,"Mapa abierto y modificable frente a la reproducción de lo ya dado."],
+["Ruptura asignificante","dg",1,"El rizoma puede romperse y retomarse por otra línea."],
+["Garantes metasociales","ka",2,"Mitos, ideologías e instituciones que enmarcan y regulan la vida social."],
+["Alianzas inconscientes","ka",2,"Formaciones intersubjetivas de obligación y sujeción; incluyen el contrato narcisista."],
+["Pacto denegativo","ka",2,"Alianza defensiva: lo que se calla para sostener el vínculo."],
+["Duplicación de la dicotomía","be",1,"Poner al grupo en medio de individuo y sociedad repite el dualismo."],
+["Grupo «intermediario»","be",1,"Es la posición que ella critica, no la que propone."],
+["Pensar epistémico","ze",1,"Pregunta por las condiciones históricas del conocimiento, sin aplicar conceptos ya dados."],
+["Historicidad del conocimiento","ze",1,"El desafío de pensar lo social desde su carácter histórico."],
+["Constitución del psiquismo","bl",2,"Variables cuya permanencia trasciende ciertos modelos sociales."],
+["Subjetividad consumidora","bu",2,"Trabajador-consumidor-deudor: el sujeto de la modernidad tardía."],
+["Subjetividad ciudadana","bu",2,"La de la modernidad: Estado-Nación y sociedad disciplinaria."],
+["Dispositivos que subsumen","fl",2,"Los nuevos dispositivos no reemplazan a los anteriores: los incluyen."],
+["Panóptico → sinóptico","fl",2,"De uno que vigila a muchos a muchos que miran a pocos."],
+["Deconstrucción","de",1,"Desmonta las lógicas de la diferencia que ordenan un campo de saberes."],
+["Cuerpo postorgánico","si",2,"Cuerpo-información de la era digital: del hombre-máquina al hombre-información."]
+];
+const $=s=>document.querySelector(s);
+let R=[],S={},sel=null,best=0;
+try{best=+localStorage.getItem("gg-best")||0}catch(e){}
+function shuf(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function say(t,k){const m=$("#msg");m.textContent=t;m.className=k||""}
+function flash(e,c){e.classList.remove(c);void e.offsetWidth;e.classList.add(c);setTimeout(()=>e.classList.remove(c),650)}
+function upd(){$("#p").textContent=S.p;$("#h").textContent=S.h;$("#x").textContent=S.x;$("#k").textContent=S.k;$("#r").textContent=R.filter(r=>!r.done).length;$("#best").textContent=best}
+function start(){
+R=shuf(C).slice(0,12).map((c,i)=>({t:c[0],a:c[1],m:c[2],n:c[3],e:0,done:false,i}));
+S={p:0,h:0,x:0,k:0};sel=null;$("#end").hidden=true;
+const cg=$("#concepts");cg.replaceChildren();
+R.forEach(r=>{const b=el("div","chip m"+r.m,r.t);b.draggable=true;b.tabIndex=0;b.setAttribute("role","button");b.dataset.i=r.i;r.b=b;cg.append(b)});
+const ag=$("#authors");ag.replaceChildren();
+shuf(Object.keys(A)).forEach(k=>{const b=el("button","auth");b.dataset.k=k;b.append(el("span","ini",A[k].replace("A. M. ","")[0]),el("span","nm",A[k]),el("span","got"));ag.append(b)});
+upd();say("Elegí un concepto y llevalo a su autor.");
+}
+function finish(){
+const tot=S.h+S.x,acc=Math.round(100*S.h/tot);
+let nb="";if(S.p>best){best=S.p;nb=" ¡Nuevo mejor puntaje!";try{localStorage.setItem("gg-best",best)}catch(e){}}
+$("#endtxt").textContent=S.p+" puntos · "+S.h+" aciertos · "+S.x+" errores · "+acc+"% de precisión."+nb;
+$("#end").hidden=false;$("#end").scrollIntoView({block:"nearest"});
+}
+function tryIt(r,btn){
+if(!r||r.done)return;
+const k=btn.dataset.k;
+if(r.a===k){
+const pts=10+2*Math.min(S.k,5);S.p+=pts;S.h++;S.k++;r.done=true;
+r.b.remove();btn.querySelector(".got").append(el("span","tag m"+r.m,r.t));
+flash(btn,"hit");say("✓ +"+pts+" · "+r.t+": "+r.n,"ok");
+if(sel===r)sel=null;
+upd();if(R.every(x=>x.done))finish();
+}else{
+S.x++;S.k=0;r.e++;flash(btn,"miss");flash(r.b,"shake");
+say("✗ «"+r.t+"» no es de "+A[k]+"."+(r.e>1?" Pista: "+r.n:""),"bad");upd();
+}
+}
+const cg=$("#concepts"),ag=$("#authors");
+cg.addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;const r=R[b.dataset.i];if(sel)sel.b.classList.remove("sel");sel=sel===r?null:r;if(sel){r.b.classList.add("sel");say("Seleccionado: «"+r.t+"». Ahora tocá un autor.")}});
+cg.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();e.target.click()}});
+cg.addEventListener("dragstart",e=>{const b=e.target.closest(".chip");if(!b)return;e.dataTransfer.setData("text/plain",b.dataset.i);e.dataTransfer.effectAllowed="move";b.classList.add("drag")});
+cg.addEventListener("dragend",e=>{const b=e.target.closest(".chip");if(b)b.classList.remove("drag")});
+ag.addEventListener("dragover",e=>{const a=e.target.closest(".auth");if(a){e.preventDefault();a.classList.add("over")}});
+ag.addEventListener("dragleave",e=>{const a=e.target.closest(".auth");if(a)a.classList.remove("over")});
+ag.addEventListener("drop",e=>{const a=e.target.closest(".auth");if(!a)return;e.preventDefault();a.classList.remove("over");tryIt(R[+e.dataTransfer.getData("text/plain")],a)});
+ag.addEventListener("click",e=>{const a=e.target.closest(".auth");if(!a)return;if(sel)tryIt(sel,a);else say("Primero elegí un concepto.")});
+$("#shuffle").addEventListener("click",start);$("#again").addEventListener("click",start);
+start();
+</script>
+</body>
+</html>

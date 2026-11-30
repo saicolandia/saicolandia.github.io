@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lo grupal — recorrido para el parcial</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --cream:#F3EEDF; --ink:#1B1A15; --rust:#C1432E; --mustard:#E3A32B; --teal:#1F5C52;
+  --line:#1B1A15; --card:#FFFBF0;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+  box-sizing:border-box;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){ --cream:#17160F; --ink:#F3EEDF; --card:#211F16; --line:#F3EEDF; }
+}
+:root[data-theme="dark"]{ --cream:#17160F; --ink:#F3EEDF; --card:#211F16; --line:#F3EEDF; }
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--cream);font-family:'Space Grotesk',sans-serif;color:var(--ink)}
+.app{height:100%;display:flex;flex-direction:column;position:relative}
+.winbar{display:flex;align-items:center;gap:10px;padding:10px 16px;padding-top:calc(10px + env(safe-area-inset-top,0px));border-bottom:1.5px solid var(--line);flex-shrink:0;background:var(--cream);z-index:5;position:relative}
+.dot{width:11px;height:11px;border-radius:50%;border:1.5px solid var(--line)}
+.dot.r{background:var(--rust)} .dot.m{background:var(--mustard)} .dot.t{background:var(--teal)}
+.wintitle{font-size:13px;font-weight:500;opacity:.75;margin-left:4px;letter-spacing:.02em}
+.progress{margin-left:auto;font-size:12px;font-weight:500;opacity:.6;font-variant-numeric:tabular-nums}
+.viewport{flex:1;position:relative;overflow:hidden}
+.pbg{position:absolute;inset:0;pointer-events:none;z-index:0}
+.pbg span{position:absolute;font-size:min(22vw,200px);opacity:.07;filter:grayscale(1);will-change:transform;transition:transform .7s cubic-bezier(.22,.8,.3,1)}
+.grid{position:absolute;inset:0;display:flex;height:100%;transition:transform .6s cubic-bezier(.22,.8,.3,1);z-index:1}
+.col{min-width:100vw;height:100%;overflow:hidden;flex-shrink:0}
+.colInner{display:flex;flex-direction:column;height:100%;transition:transform .55s cubic-bezier(.22,.8,.3,1)}
+.slide{min-height:100%;flex-shrink:0;display:flex;flex-direction:column;justify-content:center;padding:28px clamp(20px,6vw,80px);gap:14px;max-width:760px;margin:0 auto;width:100%}
+.big{font-size:min(16vw,110px);line-height:1;animation:float 4s ease-in-out infinite}
+@media (prefers-reduced-motion: reduce){.big{animation:none}}
+@keyframes float{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-10px) rotate(2deg)}}
+h1{font-family:'Archivo Black',sans-serif;font-size:clamp(22px,4.2vw,38px);line-height:1.08;margin:0;text-transform:uppercase;letter-spacing:.01em}
+h1 .accent{color:var(--rust)}
+.lead{font-size:15px;line-height:1.6;opacity:.85;margin:0;max-width:60ch}
+.cards{display:flex;flex-direction:column;gap:10px;margin-top:4px}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:4px;padding:12px 14px;position:relative}
+.card .k{font-family:'Archivo Black',sans-serif;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--rust);display:block;margin-bottom:4px}
+.card p{margin:0;font-size:14px;line-height:1.55}
+.tag{display:inline-block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;background:var(--mustard);color:var(--ink);padding:3px 9px;border-radius:999px;border:1.5px solid var(--line);width:fit-content}
+.tag.hi{background:var(--rust);color:var(--cream)}
+.navhint{flex-shrink:0;display:flex;align-items:center;justify-content:space-between;padding:12px 18px;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px));border-top:1.5px solid var(--line);z-index:5;position:relative;background:var(--cream)}
+.arrows{display:flex;gap:8px}
+.navbtn{width:36px;height:36px;border:1.5px solid var(--line);background:var(--card);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px;cursor:pointer;font-family:inherit}
+.navbtn:active{transform:scale(.92)}
+.dots{display:flex;gap:6px}
+.hdot{width:7px;height:7px;border-radius:50%;border:1.3px solid var(--line);opacity:.35}
+.hdot.on{opacity:1;background:var(--rust)}
+.vhint{font-size:11px;opacity:.55;letter-spacing:.03em}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <h2 class="sr-only">Presentación interactiva de repaso: lo grupal, dispositivo, subjetividad e imaginario social para el parcial de Psicología de los Grupos</h2>
+  <div class="winbar">
+    <span class="dot r"></span><span class="dot m"></span><span class="dot t"></span>
+    <span class="wintitle" id="wintitle">lo-grupal.app</span>
+    <span class="progress" id="progress">1/5 · 1/3</span>
+  </div>
+  <div class="viewport">
+    <div class="pbg" id="pbg"></div>
+    <div class="grid" id="grid"></div>
+  </div>
+  <div class="navhint">
+    <div class="arrows">
+      <button class="navbtn" id="up" aria-label="Arriba">↑</button>
+      <button class="navbtn" id="down" aria-label="Abajo">↓</button>
+    </div>
+    <div style="text-align:center">
+      <div class="dots" id="dots"></div>
+      <div class="vhint">← → temas · ↑ ↓ profundizar</div>
+    </div>
+    <div class="arrows">
+      <button class="navbtn" id="left" aria-label="Izquierda">←</button>
+      <button class="navbtn" id="right" aria-label="Derecha">→</button>
+    </div>
+  </div>
+</div>
+<script>
+const DATA = [
+{emoji:'🧩',title:'Herramientas de pensamiento',color:'rust',slides:[
+  {big:'🧩',h:'Antes de los autores,<br>el <span class="accent">método</span>',p:'La cátedra arranca por cuatro herramientas de clase teórica para pensar cualquier tema del programa. Altísima probabilidad: una pregunta del parcial sale de teóricas.'},
+  {big:'🔎',h:'Cuatro herramientas',cards:[
+    ['Análisis genealógico (Foucault)','No pregunta qué es X, sino cómo se construyó ese saber y a qué urgencia respondió.'],
+    ['Elucidación crítica (Castoriadis)','Pensar lo que se hace y saber lo que se piensa — revisar lo dado como natural.'],
+    ['Problematización recursiva (Deleuze/Fernández)','Volver una y otra vez sobre lo mismo, armando método en el camino.'],
+    ['De-construcción (Derrida)','Desmontar la relación inmediata entre pensamiento, verdad y sentido.']
+  ]},
+  {big:'🧰',h:'Criterio <span class="accent">transdisciplinario</span>',p:'Abandonar las disciplinas "reinas" — cada cuerpo teórico funciona como caja de herramientas, no como sistema cerrado.',tag:'clase teórica · alta probabilidad'}
+]},
+{emoji:'🌀',title:'Momentos epistémicos',color:'mustard',slides:[
+  {big:'🌀',h:'Tres formas de pensar<br><span class="accent">lo grupal</span>',p:'No son etapas cronológicas: son formas características de pensar las legalidades grupales que conviven entre sí.'},
+  {big:'🏭',h:'1° — el todo es más<br>que la suma',cards:[
+    ['Autores','Elton Mayo (Hawthorne), Kurt Lewin (dinámica de grupos), J. Moreno (psicodrama).'],
+    ['Demanda','EE.UU. 1920-40 · productividad empresarial, posguerra.'],
+    ['Instituye','El Dispositivo Grupal y el Coordinador de grupos.']
+  ]},
+  {big:'🛋️',h:'2° — organizadores<br>psíquicos grupales',cards:[
+    ['Autores','Bion (supuestos básicos), Kaës, Pichon-Rivière, M. Bernard.'],
+    ['Demanda','Tratamientos grupales · 2ª Guerra Mundial.'],
+    ['Ojo','Bion va acá, no en el 1° momento — error típico.']
+  ]}
+]},
+{emoji:'⚙️',title:'Dispositivo + subjetividad',color:'rust',slides:[
+  {big:'⚙️',h:'La pareja estrella<br>del <span class="accent">Módulo 2</span>',p:'La profesora lo dio como ejemplo textual de pregunta de articulación. Altísima probabilidad real.'},
+  {big:'🕸️',h:'Dispositivo (Foucault/Fanlo)',p:'No es sinónimo de institución: es la red de saber/poder entre discursos, instituciones, leyes y enunciados. No captura sujetos: los <b>produce</b>. Responde siempre a un acontecimiento histórico.'},
+  {big:'🫧',h:'Producción de subjetividad',p:'Foucault: modos de subjetivación, forma histórica, nunca universal. Fernández: subjetividad como potencia que se produce en el "entre" con otros — nudo de inscripciones, nunca esencia dada.',tag:'articulación garantizada'}
+]},
+{emoji:'🪞',title:'Imaginario social + grupal',color:'teal',slides:[
+  {big:'🪞',h:'Lo que sostiene<br>a un <span class="accent">colectivo</span>',p:'Castoriadis: ¿qué mantiene unida a una sociedad? Las significaciones imaginarias que la instituyen como tal.'},
+  {big:'🌋',h:'Radical vs. efectivo',cards:[
+    ['Imaginario radical','Instituyente, inventa significaciones nuevas, produce utopías.'],
+    ['Imaginario efectivo','Reproduce y consolida lo instituido — mitos, rituales, emblemas.']
+  ]},
+  {big:'🧵',h:'De lo social a<br>lo <span class="accent">grupal</span> (Fernández)',p:'El grupo produce su propio imaginario —ilusiones, mitos, utopías— pero siempre tributario del imaginario institucional y social que lo atraviesa. Mismo mecanismo, otra escala.',tag:'tercer eje fuerte M2'}
+]},
+{emoji:'🏙️',title:'Transformaciones socio-históricas',color:'mustard',slides:[
+  {big:'🏙️',h:'Buzzella: el cierre<br>que <span class="accent">articula todo</span>',p:'Ciudadano (Modernidad) vs. consumidor (modernidad tardía) — mismo recorrido dispositivo→subjetividad→imaginario, aplicado.'},
+  {big:'🪪',h:'Ciudadano · 1930',cards:[
+    ['Trabajo','Fordista, seriado, cuerpo disciplinado.'],
+    ['Vínculo','Estable, sostenido por el Estado-Nación.'],
+    ['Consumo','Ahorro, proyección a futuro.']
+  ]},
+  {big:'💳',h:'Consumidor · hoy',cards:[
+    ['Trabajo','Changas, plataformas, control a distancia.'],
+    ['Vínculo','Red, "lo suficientemente flojo para desanudar".'],
+    ['Consumo','Deuda como promesa permanente.']
+  ]}
+]}
+];
+
+let curX=0, curY=[0,0,0,0,0];
+const grid=document.getElementById('grid'), pbg=document.getElementById('pbg'),
+      dots=document.getElementById('dots'), wintitle=document.getElementById('wintitle'),
+      progress=document.getElementById('progress');
+
+function cardHTML(c){return c.map(([k,p])=>`<div class="card"><span class="k">${k}</span><p>${p}</p></div>`).join('');}
+function slideHTML(s){
+  return `<div class="slide">
+    <div class="big" aria-hidden="true">${s.big}</div>
+    <h1>${s.h}</h1>
+    ${s.p?`<p class="lead">${s.p}</p>`:''}
+    ${s.cards?`<div class="cards">${cardHTML(s.cards)}</div>`:''}
+    ${s.tag?`<span class="tag hi">${s.tag}</span>`:''}
+  </div>`;
+}
+
+DATA.forEach((sec,i)=>{
+  const col=document.createElement('div'); col.className='col';
+  const inner=document.createElement('div'); inner.className='colInner';
+  sec.slides.forEach(s=>inner.insertAdjacentHTML('beforeend',slideHTML(s)));
+  col.appendChild(inner); grid.appendChild(col);
+  const em=document.createElement('span'); em.textContent=sec.emoji;
+  em.style.left=(10+i*18)+'%'; em.style.top=(15+(i%3)*25)+'%';
+  em.dataset.speed=(0.15+i*0.08).toFixed(2);
+  pbg.appendChild(em);
+});
+
+function renderDots(){
+  dots.innerHTML='';
+  DATA.forEach((_,i)=>{
+    const d=document.createElement('span'); d.className='hdot'+(i===curX?' on':'');
+    dots.appendChild(d);
+  });
+}
+function update(){
+  grid.style.transform=`translateX(-${curX*100}vw)`;
+  DATA.forEach((sec,i)=>{
+    grid.children[i].firstChild.style.transform=`translateY(-${curY[i]*100}%)`;
+  });
+  [...pbg.children].forEach(em=>{
+    const sp=parseFloat(em.dataset.speed);
+    em.style.transform=`translate(${-curX*sp*40}px,${-curY[curX]*sp*60}px)`;
+  });
+  wintitle.textContent=DATA[curX].title.toLowerCase().replace(/\s+/g,'-')+'.app';
+  progress.textContent=`${curX+1}/${DATA.length} · ${curY[curX]+1}/${DATA[curX].slides.length}`;
+  renderDots();
+}
+function goX(d){curX=Math.max(0,Math.min(DATA.length-1,curX+d));update();}
+function goY(d){const n=DATA[curX].slides.length;curY[curX]=Math.max(0,Math.min(n-1,curY[curX]+d));update();}
+
+document.getElementById('left').onclick=()=>goX(-1);
+document.getElementById('right').onclick=()=>goX(1);
+document.getElementById('up').onclick=()=>goY(-1);
+document.getElementById('down').onclick=()=>goY(1);
+window.addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight')goX(1);
+  if(e.key==='ArrowLeft')goX(-1);
+  if(e.key==='ArrowDown')goY(1);
+  if(e.key==='ArrowUp')goY(-1);
+});
+let ty=0,tx=0;
+window.addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY;},{passive:true});
+window.addEventListener('touchend',e=>{
+  const dx=e.changedTouches[0].clientX-tx, dy=e.changedTouches[0].clientY-ty;
+  if(Math.abs(dx)>Math.abs(dy)&&Math.abs(dx)>50){goX(dx<0?1:-1);}
+  else if(Math.abs(dy)>50){goY(dy<0?1:-1);}
+},{passive:true});
+update();
+</script>
+</body>
+</html>
