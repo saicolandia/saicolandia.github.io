@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Módulo Temático 1 · Campo de lo Grupal</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  
+  html, body {
+    height: 100%;
+    overflow: hidden;
+    font-family: 'Georgia', 'Times New Roman', serif;
+    color: #2a1810;
+  }
+  
+  .scene {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+  }
+  
+  /* Cielo */
+  .sky {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 75%;
+    background: linear-gradient(
+      to bottom,
+      #87CEEB 0%,
+      #B0DCEF 40%,
+      #D4E8F2 70%,
+      #F4D7B8 100%
+    );
+  }
+  
+  /* Suelo marrón rojizo */
+  .ground {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 25%;
+    background: linear-gradient(
+      to bottom,
+      #A0522D 0%,
+      #8B4513 30%,
+      #6B3410 70%,
+      #4A2408 100%
+    );
+    box-shadow: inset 0 20px 40px rgba(0,0,0,0.3);
+  }
+  
+  .ground::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 30px;
+    background: linear-gradient(to bottom, rgba(0,0,0,0.25), transparent);
+  }
+  
+  /* Sol */
+  .sun {
+    position: absolute;
+    top: 8%;
+    right: 12%;
+    width: 90px;
+    height: 90px;
+    background: radial-gradient(circle, #FFF4B8 0%, #FFD966 50%, rgba(255,217,102,0) 75%);
+    border-radius: 50%;
+    filter: blur(2px);
+    animation: sunPulse 6s ease-in-out infinite;
+  }
+  
+  @keyframes sunPulse {
+    0%, 100% { transform: scale(1); opacity: 0.9; }
+    50% { transform: scale(1.08); opacity: 1; }
+  }
+  
+  /* Nubes SVG animadas */
+  .clouds {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%;
+    height: 75%;
+    pointer-events: none;
+  }
+  
+  .cloud {
+    position: absolute;
+    animation: drift linear infinite;
+  }
+  
+  .cloud-1 { top: 10%; animation-duration: 90s; animation-delay: 0s; }
+  .cloud-2 { top: 22%; animation-duration: 120s; animation-delay: -40s; }
+  .cloud-3 { top: 5%;  animation-duration: 150s; animation-delay: -80s; }
+  .cloud-4 { top: 35%; animation-duration: 100s; animation-delay: -20s; }
+  .cloud-5 { top: 18%; animation-duration: 130s; animation-delay: -60s; }
+  
+  @keyframes drift {
+    from { transform: translateX(-300px); }
+    to   { transform: translateX(calc(100vw + 300px)); }
+  }
+  
+  /* Contenedor principal translúcido */
+  .main-panel {
+    position: absolute;
+    top: 4%;
+    left: 4%;
+    right: 4%;
+    bottom: 4%;
+    background: rgba(255, 252, 245, 0.55);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    border-radius: 24px;
+    box-shadow:
+      0 20px 60px rgba(0, 0, 0, 0.25),
+      inset 0 1px 0 rgba(255, 255, 255, 0.8),
+      inset 0 -1px 0 rgba(255, 255, 255, 0.3),
+      0 0 80px rgba(255, 255, 255, 0.4);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  
+  .main-panel::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 50%;
+    background: linear-gradient(
+      to bottom,
+      rgba(255, 255, 255, 0.4) 0%,
+      rgba(255, 255, 255, 0) 100%
+    );
+    pointer-events: none;
+    border-radius: 24px 24px 0 0;
+  }
+  
+  /* Header */
+  .header {
+    padding: 1.2rem 2rem 0.8rem;
+    border-bottom: 1px solid rgba(139, 69, 19, 0.15);
+    position: relative;
+    z-index: 2;
+  }
+  
+  .header h1 {
+    font-size: 1.4rem;
+    color: #3a1f0f;
+    letter-spacing: 1px;
+    font-weight: normal;
+  }
+  
+  .header .subtitle {
+    font-size: 0.85rem;
+    color: #6b4a2b;
+    margin-top: 0.3rem;
+    font-style: italic;
+  }
+  
+  .source-indicator {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 0.8rem;
+  }
+  
+  .source-title {
+    font-size: 1.1rem;
+    color: #4a2c17;
+    font-weight: bold;
+  }
+  
+  .source-counter {
+    font-size: 0.8rem;
+    color: #8b5a3c;
+    background: rgba(255, 255, 255, 0.5);
+    padding: 0.3rem 0.8rem;
+    border-radius: 12px;
+    border: 1px solid rgba(139, 69, 19, 0.2);
+  }
+  
+  /* Área de slides */
+  .slides-viewport {
+    flex: 1;
+    position: relative;
+    overflow: hidden;
+    z-index: 1;
+  }
+  
+  .slides-track {
+    display: flex;
+    height: 100%;
+    transition: transform 0.6s cubic-bezier(0.65, 0, 0.35, 1);
+  }
+  
+  .slide {
+    min-width: 100%;
+    height: 100%;
+    padding: 1.5rem 2rem;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: #8b5a3c rgba(255,255,255,0.3);
+  }
+  
+  .slide::-webkit-scrollbar { width: 8px; }
+  .slide::-webkit-scrollbar-track { background: rgba(255,255,255,0.2); }
+  .slide::-webkit-scrollbar-thumb { background: #8b5a3c; border-radius: 4px; }
+  
+  /* Acordeones */
+  .accordion {
+    background: rgba(255, 250, 240, 0.7);
+    border: 1px solid rgba(139, 69, 19, 0.2);
+    border-radius: 14px;
+    margin-bottom: 0.9rem;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    transition: all 0.3s ease;
+  }
+  
+  .accordion:hover {
+    box-shadow: 0 4px 16px rgba(139, 69, 19, 0.15);
+    transform: translateY(-1px);
+  }
+  
+  .accordion-header {
+    padding: 1rem 1.3rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    user-select: none;
+    transition: background 0.2s;
+  }
+  
+  .accordion-header:hover {
+    background: rgba(255, 220, 180, 0.3);
+  }
+  
+  .accordion-emoji {
+    font-size: 2.2rem;
+    line-height: 1;
+    filter: drop-shadow(0 2px 3px rgba(0,0,0,0.15));
+  }
+  
+  .accordion-title {
+    flex: 1;
+    font-size: 1.05rem;
+    color: #3a1f0f;
+    font-weight: bold;
+  }
+  
+  .accordion-arrow {
+    font-size: 1.2rem;
+    color: #8b5a3c;
+    transition: transform 0.3s;
+  }
+  
+  .accordion.open .accordion-arrow {
+    transform: rotate(180deg);
+  }
+  
+  .accordion-content {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.4s ease;
+  }
+  
+  .accordion.open .accordion-content {
+    max-height: 1000px;
+  }
+  
+  .accordion-body {
+    padding: 0 1.3rem 1.2rem 4.5rem;
+    color: #4a2c17;
+    line-height: 1.65;
+    font-size: 0.95rem;
+  }
+  
+  .accordion-body p {
+    margin-bottom: 0.6rem;
+  }
+  
+  .accordion-body strong {
+    color: #6b3410;
+  }
+  
+  .accordion-body ul {
+    margin: 0.5rem 0;
+    padding-left: 1.2rem;
+  }
+  
+  .accordion-body li {
+    margin-bottom: 0.3rem;
+  }
+  
+  .quote {
+    border-left: 3px solid #a0522d;
+    padding: 0.5rem 1rem;
+    margin: 0.6rem 0;
+    font-style: italic;
+    color: #5a3a20;
+    background: rgba(160, 82, 45, 0.06);
+    border-radius: 0 8px 8px 0;
+  }
+  
+  /* Navegación */
+  .nav-btn {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 54px;
+    height: 54px;
+    border-radius: 50%;
+    background: rgba(255, 250, 240, 0.85);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(139, 69, 19, 0.25);
+    box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+    cursor: pointer;
+    font-size: 1.6rem;
+    color: #4a2c17;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.25s;
+    z-index: 10;
+  }
+  
+  .nav-btn:hover {
+    background: rgba(255, 255, 255, 0.95);
+    transform: translateY(-50%) scale(1.1);
+    box-shadow: 0 6px 24px rgba(139, 69, 19, 0.3);
+  }
+  
+  .nav-btn:active {
+    transform: translateY(-50%) scale(0.95);
+  }
+  
+  .nav-prev { left: 1rem; }
+  .nav-next { right: 1rem; }
+  
+  /* Dots indicadores */
+  .dots {
+    display: flex;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.8rem;
+    background: rgba(255, 252, 245, 0.4);
+    border-top: 1px solid rgba(139, 69, 19, 0.15);
+    position: relative;
+    z-index: 2;
+  }
+  
+  .dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: rgba(139, 69, 19, 0.25);
+    cursor: pointer;
+    transition: all 0.3s;
+    border: none;
+  }
+  
+  .dot.active {
+    background: #8b4513;
+    transform: scale(1.3);
+    box-shadow: 0 0 10px rgba(139, 69, 19, 0.5);
+  }
+  
+  @media (max-width: 700px) {
+    .header h1 { font-size: 1.1rem; }
+    .slide { padding: 1rem; }
+    .accordion-body { padding-left: 1.3rem; }
+    .accordion-emoji { font-size: 1.8rem; }
+    .nav-btn { width: 42px; height: 42px; font-size: 1.3rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="scene">
+  <!-- Cielo -->
+  <div class="sky"></div>
+  <div class="sun"></div>
+  
+  <!-- Nubes SVG animadas -->
+  <div class="clouds">
+    <svg class="cloud cloud-1" width="220" height="80" viewBox="0 0 220 80">
+      <ellipse cx="50" cy="50" rx="40" ry="25" fill="white" opacity="0.9"/>
+      <ellipse cx="90" cy="40" rx="50" ry="30" fill="white" opacity="0.95"/>
+      <ellipse cx="140" cy="45" rx="45" ry="28" fill="white" opacity="0.9"/>
+      <ellipse cx="180" cy="55" rx="35" ry="22" fill="white" opacity="0.85"/>
+    </svg>
+    <svg class="cloud cloud-2" width="280" height="90" viewBox="0 0 280 90">
+      <ellipse cx="60" cy="55" rx="45" ry="28" fill="white" opacity="0.88"/>
+      <ellipse cx="120" cy="45" rx="60" ry="35" fill="white" opacity="0.95"/>
+      <ellipse cx="190" cy="50" rx="55" ry="30" fill="white" opacity="0.9"/>
+      <ellipse cx="240" cy="60" rx="35" ry="22" fill="white" opacity="0.85"/>
+    </svg>
+    <svg class="cloud cloud-3" width="180" height="70" viewBox="0 0 180 70">
+      <ellipse cx="40" cy="45" rx="35" ry="22" fill="white" opacity="0.9"/>
+      <ellipse cx="85" cy="35" rx="45" ry="28" fill="white" opacity="0.95"/>
+      <ellipse cx="135" cy="42" rx="38" ry="24" fill="white" opacity="0.9"/>
+    </svg>
+    <svg class="cloud cloud-4" width="240" height="85" viewBox="0 0 240 85">
+      <ellipse cx="55" cy="50" rx="42" ry="26" fill="white" opacity="0.88"/>
+      <ellipse cx="110" cy="40" rx="55" ry="32" fill="white" opacity="0.95"/>
+      <ellipse cx="175" cy="48" rx="48" ry="28" fill="white" opacity="0.9"/>
+    </svg>
+    <svg class="cloud cloud-5" width="200" height="75" viewBox="0 0 200 75">
+      <ellipse cx="45" cy="48" rx="38" ry="24" fill="white" opacity="0.9"/>
+      <ellipse cx="95" cy="38" rx="48" ry="30" fill="white" opacity="0.95"/>
+      <ellipse cx="150" cy="45" rx="42" ry="26" fill="white" opacity="0.9"/>
+    </svg>
+  </div>
+  
+  <!-- Suelo -->
+  <div class="ground"></div>
+  
+  <!-- Panel principal -->
+  <div class="main-panel">
+    <div class="header">
+      <h1>MÓDULO TEMÁTICO 1 · INTRODUCCIÓN AL CAMPO DE LO GRUPAL</h1>
+      <div class="subtitle">Herramientas de pensamiento · Elucidación crítica · Desdisciplinamiento</div>
+      <div class="source-indicator">
+        <div class="source-title" id="sourceTitle">📚 Cuaderno de Cátedra</div>
+        <div class="source-counter" id="sourceCounter">1 / 5</div>
+      </div>
+    </div>
+    
+    <div class="slides-viewport">
+      <button class="nav-btn nav-prev" id="prevBtn" aria-label="Anterior">‹</button>
+      <button class="nav-btn nav-next" id="nextBtn" aria-label="Siguiente">›</button>
+      
+      <div class="slides-track" id="slidesTrack">
+        
+        <!-- SLIDE 1: Cuaderno de Cátedra -->
+        <div class="slide">
+          <div class="accordion">
+            <div class="accordion-header">
+              <span class="accordion-emoji">🌐</span>
+              <span class="accordion-title">Multidimensionalidad y Complejidad</span>
+              <span class="accordion-arrow">▼</span>
+            </div>
+            <div class="accordion-content">
+              <div class="accordion-body">
+                <p>Lo grupal es un <strong>campo de problemáticas</strong> atravesado por múltiples dimensiones que exige un criterio <strong>transdisciplinario</strong>.</p>
+                <p>No se reduce a una sola mirada: conviven en él lo psíquico, lo vincular, lo institucional, lo socio-histórico y lo deseante.</p>
+              </div>
+            </div>
+          </div>
+          
+          <div class="accordion">
+            <div class="accordion-header">
+              <span class="accordion-emoji">⚖️</span>
+              <span class="accordion-title">La Antinomia Individuo-Sociedad</span>
+              <span class="accordion-arrow">▼</span>
+            </div>
+            <div class="accordion-content">
+              <div class="accordion-body">
+                <p>Se problematiza este <strong>a priori conceptual</strong> que ha condicionado los discursos sobre la grupalidad.</p>
+                <div class="quote">"Debemos pensar las relaciones del grupo y que, correlativamente, este es una dimensión de aquel."</div>
+                <p>Superar esta oposición permite pensar al sujeto con varios centros, con formaciones inconscientes desplazadas y exportadas a lugares psíquicos que el grupo predispone.</p>
+              </div>
+            </div>
+          </div>
+          
+          <div class="accordion">
+            <div class="accordion-header">
+              <span class="accordion-emoji">🔍</span>
+              <span class="accordion-title">Elucidación Crítica</span>
+              <span class="accordion-arrow">▼</span>
+            </div>
+            <div class="accordion-content">
+              <div class="accordion-body">
+                <p>Propuesta de trabajo de <strong>"desdisciplinamiento"</strong> y <strong>"desnaturalización"</strong>.</p>
+                <ul>
+                  <li>Interrogación reflexiva de teorías y prácticas</li>
+                  <li>Evaluación de efectos, visibilidades e invisibilidades</li>
+                  <li>Mirada "claro-oscura" de los grupos</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          
+          <div class="accordion">
+            <div class="accordion-header">
+              <span class="accordion-emoji">🧭</span>
+              <span class="accordion-title">Herramientas de Pensamiento</span>
+              <span class="accordion-arrow">▼</span>
+            </div>
+            <div class="accordion-content">
+              <div class="accordion-body">
+                <p>La coordinación <strong>no posee la "verdad oculta"</strong>, sino que interroga lo obvio.</p>
+                <div class="quote">"Crear condiciones de posibilidad para hacer del tema problemas."</div>
+                <p>Se trata de construir herramientas conceptuales que no circunscriban la subjetividad a un plano estrictamente mental.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <!-- SLIDE 2: Barceló - Rizoma -->
+        <div class="slide">
+          <div class="accordion">
+            <div class="accordion-header">
+              <span class="accordion-emoji">🌿</span>
+              <span class="accordion-title">Principios del Rizoma</span>
+              <span class="accordion-arrow">▼</span>
+            </div>
+            <div class="accordion-content">
+              <div class="accordion-body">
+                <p>El rizoma se opone al <strong>árbol-raíz</strong> y a los sistemas arborescentes jerárquicos.</p>
+                <ul>
+                  <li>🔗 <strong>Conexión:</strong> cualquier punto puede conectarse con cualquier otro</li>
+                  <li>🌀 <strong>Heterogeneidad:</strong> ruptura de los signos</li>
+                  <li>✂️ <strong>Ruptura:</strong> se rompe pero recomienza</li>
+                  <li>🗺️ <strong>Cartografía:</strong> mapa abierto y conectable</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          
+          <div class="accordion">
+            <div class="accordion-header">
+              <span class="accordion-emoji">🗺️</span>
+              <span class="accordion-title">Mapa vs. Calco</span>
+              <span class="accordion-arrow">▼</span>
+            </div>
+            <div class="accordion-content">
+              <div class="accordion-body">
+                <p>El <strong>mapa</strong> es abierto, conectable en todas sus dimensiones, desmontable, alterable.</p>
+                <div class="quote">"Un calco es más bien como una foto, una radiografía que comenzaría por seleccionar o aislar lo que pretende reproducir."</div>
+                <p>El calco ha traducido ya el mapa en imagen, ha transformado ya el rizoma en raíces y raicillas.</p>
+              </div>
+            </div>
+          </div>
+          
+          <div class="accordion">
+            <div class="accordion-header">
+              <span class="accordion-emoji">🦋</span>
+              <span class="accordion-title">Devenires y Líneas de Fuga</span>
+              <span class="accordion-arrow">▼</span>
+            </div>
+            <div class="accordion-content">
+              <div class="accordion-body">
+                <p>La <strong>Pantera Rosa</strong> no imita nada: pinta el mundo de su color, rosa sobre rosa. Ese es su devenir mundo para devenir imperceptible.</p>
+                <div class="quote">"Continuar siempre el rizoma por ruptura, alargar, prolongar, alternar la línea de fuga, variarla hasta producir la línea más abstracta y más tortuosa de n dimensiones."</div>
+                <p>Devenir-avispa de la orquídea, devenir-orquídea de la avispa: verdadera captura de código.</p>
+              </div>
+            </div>
+          </div>
+          
+          <div class="accordion">
+            <div class="accordion-header">
+              <span class="accordion-emoji">📖</span>
+              <span class="accordion-title">Libro-Rizoma vs. Libro-Raíz</span>
+              <span class="accordion-arrow">▼</span>
+            </div>
+            <div class="accordion-content">
+              <div class="accordion-body">
+                <p>El <strong>libro-raíz</strong> imita al mundo: por trazado, reproducción.</p>
+                <p>El <strong>libro-rizoma</strong> es una máquina de guerra: plan de exterioridad donde coexisten acontecimientos vividos, determinaciones históricas, conceptos, individuos, grupos.</p>
+                <div class="quote">"El libro-máquina de guerra frente al libro-aparato de Estado."</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <!-- SLIDE 3: Amilkar -->
+        <div class="slide">
+          <div class="accordion">
+            <div class="accordion-header">
+              <span class="accordion-emoji">🧩</span>
+              <span class="accordion-title">Puntos de Partida</span>
+              <span class="accordion-arrow">▼</span>
+            </div>
+            <div class="accordion-content">
+              <div class="accordion-body">
+                <p>Pensar lo grupal exige <strong>desnaturalizar</strong> las certezas heredadas.</p>
+                <p>Los grupos no son entidades dadas sino <strong>producciones históricas</strong> atravesadas por condiciones socio-institucionales.</p>
+              </div>
+            </div>
+          </div>
+          
+          <div class="accordion">
+            <div class="accordion-header">
+              <span class="accordion-emoji">🏛️</span>
+              <span class="accordion-title">Condiciones Histórico-Sociales</span>
+              <span class="accordion-arrow">▼</span>
+            </div>
+            <div class="accordion-content">
+              <div class="accordion-body">
+                <p>Toda producción de conocimiento sobre lo grupal está <strong>inscrita</strong> en un contexto:</p>
+                <ul>
+                  <li>📜 Condiciones histórico-sociales</li>
+                  <li>🏢 Condiciones institucionales</li>
+                  <li>🧠 Condiciones teórico-epistémicas</li>
+                </ul>
+                <div class="quote">"Cada época organiza lo que pueda ser visible y lo que debe quedar invisibilizado."</div>
+              </div>
+            </div>
+          </div>
+          
+          <div class="accordion">
+            <div class="accordion-header">
+              <span class="accordion-emoji">🔗</span>
+              <span class="accordion-title">Articulación Teoría-Práctica</span>
+              <span class="accordion-arrow">▼</span>
+            </div>
+            <div class="accordion-content">
+              <div class="accordion-body">
+                <p>Las teorías y las prácticas se articulan con <strong>demandas sociohistóricas</strong> concretas.</p>
+                <p>No hay teoría pura: toda conceptualización responde a problemas de su tiempo y produce <strong>efectos</strong> sobre lo real.</p>
+              </div>
+            </div>
+          </div>
+          
+          <div class="accordion">
+            <div class="accordion-header">
+              <span class="accordion-emoji">👁️</span>
+              <span class="accordion-title">Visibilidades e Invisibilidades</span>
+              <span class="accordion-arrow">▼</span>
+            </div>
+            <div class="accordion-content">
+              <div class="accordion-body">
+                <p>Todo discurso disciplina lo que puede ser dicho y lo que queda fuera.</p>
+                <div class="quote">"De limitar qué zonas cobrarán visibilidad e invisibilidad para tal campo disciplinario."</div>
+                <p>La tarea elucidatoria consiste en rastrear estos efectos de <strong>poder-saber</strong>.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <!-- SLIDE 4: Acuña -->
+        <div class="slide">
+          <div class="accordion">
+            <div class="accordion-header">
+              <span class="accordion-emoji">💭</span>
+              <span class="accordion-title">Notas para la Discusión</span>
+              <span class="accordion-arrow">▼</span>
+            </div>
+            <div class="accordion-content">
+              <div class="accordion-body">
+                <p>Pensar el <strong>proceso de subjetivación</strong> como producción colectiva, no como efecto individual aislado.</p>
+                <p>La subjetividad se produce <strong>en acto</strong>, en las situaciones colectivas que indagamos.</p>
+              </div>
+            </div>
+          </div>
+          
+          <div class="accordion">
+            <div class="accordion-header">
+              <span class="accordion-emoji">🎭</span>
+              <span class="accordion-title">Escenas y Fantasías Grupales</span>
+              <span class="accordion-arrow">▼</span>
+            </div>
+            <div class="accordion-content">
+              <div class="accordion-body">
+                <p>Las fantasías tienen una <strong>organización grupal interna</strong>: escena imaginaria entre varios personajes, con posiciones permutables.</p>
+                <div class="quote">"El reagrupamiento de algunos participantes alrededor de uno de ellos, el cual hace ver o da a entender su fantasma individual inconsciente."</div>
+                <p>La resonancia es posible debido a la <strong>grupalidad del fantasma</strong>.</p>
+              </div>
+            </div>
+          </div>
+          
+          <div class="accordion">
+            <div class="accordion-header">
+              <span class="accordion-emoji">🪞</span>
+              <span class="accordion-title">Espacios Psíquicos</span>
+              <span class="accordion-arrow">▼</span>
+            </div>
+            <div class="accordion-content">
+              <div class="accordion-body">
+                <p>Tres planos se entrelazan:</p>
+                <ul>
+                  <li>🔹 <strong>Intrapsíquico:</strong> espacio singular, privado</li>
+                  <li>🔹 <strong>Interpsíquico:</strong> del grupo y del vínculo</li>
+                  <li>🔹 <strong>Transpsíquico:</strong> sueños transgeneracionales, fantasías originarias</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          
+          <div class="accordion">
+            <div class="accordion-header">
+              <span class="accordion-emoji">🌱</span>
+              <span class="accordion-title">Desamparo y Subjetivación</span>
+              <span class="accordion-arrow">▼</span>
+            </div>
+            <div class="accordion-content">
+              <div class="accordion-body">
+                <p>Trabajo sostenido de <strong>renuncia</strong> a que los otros sean como imaginamos que deberían ser.</p>
+                <p>Alojar la posibilidad de que puedan hablar en <strong>"nombre propio"</strong>.</p>
+                <div class="quote">"Tiempo de espera y sostén para lo que pueda advenir."</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <!-- SLIDE 5: Benevides -->
+        <div class="slide">
+          <div class="accordion">
+            <div class="accordion-header">
+              <span class="accordion-emoji">⚙️</span>
+              <span class="accordion-title">Dispositivos y Encuadres</span>
+              <span class="accordion-arrow">▼</span>
+            </div>
+            <div class="accordion-content">
+              <div class="accordion-body">
+                <p>Los dispositivos son <strong>artificios concebidos con una direccionalidad</strong>, puestos en marcha y sostenidos por un coordinador.</p>
+                <p>El diseño del dispositivo permite la <strong>visibilización</strong> de ciertos aspectos con la posibilidad de su trabajo y elaboración.</p>
+              </div>
+            </div>
+          </div>
+          
+          <div class="accordion">
+            <div class="accordion-header">
+              <span class="accordion-emoji">🏗️</span>
+              <span class="accordion-title">Instituido · Instituyente · Intervención</span>
+              <span class="accordion-arrow">▼</span>
+            </div>
+            <div class="accordion-content">
+              <div class="accordion-body">
+                <p>Tres ejes que se tensionan:</p>
+                <ul>
+                  <li>🟫 <strong>Instituido:</strong> lo establecido, las prácticas cristalizadas</li>
+                  <li>🟨 <strong>Instituyente:</strong> lo que pulsa por transformarse</li>
+                  <li>🟥 <strong>Intervención:</strong> el entre-dos donde se actúa</li>
+                </ul>
+                <div class="quote">"¿De qué tipo de dispositivo se trata? ¿Cuál es el objetivo del trabajo?"</div>
+              </div>
+            </div>
+          </div>
+          
+          <div class="accordion">
+            <div class="accordion-header">
+              <span class="accordion-emoji">🤝</span>
+              <span class="accordion-title">Emprendimiento y Compromisos Mutuos</span>
+              <span class="accordion-arrow">▼</span>
+            </div>
+            <div class="accordion-content">
+              <div class="accordion-body">
+                <p>La intervención se compone de:</p>
+                <ul>
+                  <li>🤝 <strong>Emprendimiento mutuo</strong></li>
+                  <li>📜 <strong>Compromisos mutuos</strong></li>
+                  <li>🎨 <strong>Repertorios comunes</strong></li>
+                </ul>
+                <p>Se trata de <strong>diseñar dispositivos con capacidad de alojar lo inesperado</strong>.</p>
+              </div>
+            </div>
+          </div>
+          
+          <div class="accordion">
+            <div class="accordion-header">
+              <span class="accordion-emoji">🎪</span>
+              <span class="accordion-title">El Grupo como Nudo</span>
+              <span class="accordion-arrow">▼</span>
+            </div>
+            <div class="accordion-content">
+              <div class="accordion-body">
+                <p>El pequeño grupo es un <strong>nudo</strong>: complejo entramado de múltiples inscripciones.</p>
+                <div class="quote">"Múltiples hilos de diferentes colores e intensidades lo constituyen: deseantes, históricos, institucionales, económicos, sociales, ideológicos."</div>
+                <p>Todas las inscripciones están presentes en cada uno de los acontecimientos grupales; variarán sus combinatorias.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+      </div>
+    </div>
+    
+    <div class="dots" id="dots"></div>
+  </div>
+</div>
+
+<script>
+  const track = document.getElementById('slidesTrack');
+  const slides = track.querySelectorAll('.slide');
+  const prevBtn = document.getElementById('prevBtn');
+  const nextBtn = document.getElementById('nextBtn');
+  const dotsContainer = document.getElementById('dots');
+  const sourceTitle = document.getElementById('sourceTitle');
+  const sourceCounter = document.getElementById('sourceCounter');
+  
+  const sources = [
+    { icon: '📚', name: 'Cuaderno de Cátedra' },
+    { icon: '🌿', name: 'Barceló · Rizoma' },
+    { icon: '🧩', name: 'Amilkar · Puntos de Partida' },
+    { icon: '💭', name: 'Acuña · Notas para la Discusión' },
+    { icon: '⚙️', name: 'Benevides' }
+  ];
+  
+  let current = 0;
+  
+  // Crear dots
+  sources.forEach((_, i) => {
+    const dot = document.createElement('button');
+    dot.className = 'dot' + (i === 0 ? ' active' : '');
+    dot.setAttribute('aria-label', `Ir a ${sources[i].name}`);
+    dot.addEventListener('click', () => goTo(i));
+    dotsContainer.appendChild(dot);
+  });
+  
+  const dots = dotsContainer.querySelectorAll('.dot');
+  
+  function goTo(index) {
+    if (index < 0) index = slides.length - 1;
+    if (index >= slides.length) index = 0;
+    current = index;
+    track.style.transform = `translateX(-${current * 100}%)`;
+    dots.forEach((d, i) => d.classList.toggle('active', i === current));
+    sourceTitle.textContent = `${sources[current].icon} ${sources[current].name}`;
+    sourceCounter.textContent = `${current + 1} / ${sources.length}`;
+  }
+  
+  prevBtn.addEventListener('click', () => goTo(current - 1));
+  nextBtn.addEventListener('click', () => goTo(current + 1));
+  
+  // Teclas
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowLeft') goTo(current - 1);
+    if (e.key === 'ArrowRight') goTo(current + 1);
+  });
+  
+  // Acordeones
+  document.querySelectorAll('.accordion-header').forEach(header => {
+    header.addEventListener('click', () => {
+      const acc = header.parentElement;
+      acc.classList.toggle('open');
+    });
+  });
+  
+  // Swipe táctil
+  let touchStartX = 0;
+  let touchEndX = 0;
+  const viewport = document.querySelector('.slides-viewport');
+  
+  viewport.addEventListener('touchstart', e => {
+    touchStartX = e.changedTouches[0].screenX;
+  }, { passive: true });
+  
+  viewport.addEventListener('touchend', e => {
+    touchEndX = e.changedTouches[0].screenX;
+    const diff = touchStartX - touchEndX;
+    if (Math.abs(diff) > 60) {
+      if (diff > 0) goTo(current + 1);
+      else goTo(current - 1);
+    }
+  }, { passive: true });
+</script>
+
+</body>
+</html>
