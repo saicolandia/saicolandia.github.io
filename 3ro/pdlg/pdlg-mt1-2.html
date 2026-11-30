@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Revista · Imaginario Social</title>
+<style>
+  :root{
+    --bg-cream:#F3EADB;
+    --bg-deep:#0F2A2A;
+    --bg-ink:#081A1A;
+    --accent-jade:#2EBF7F;
+    --accent-amber:#E8A33D;
+    --accent-coral:#FF6B4A;
+    --accent-teal:#3DD2BF;
+    --accent-rust:#C2532E;
+    --accent-plum:#8E3B6E;
+    --ink:#1A2A28;
+    --paper:#FBF4E6;
+    --serif:'Georgia','Times New Roman',serif;
+    --sans:-apple-system,BlinkMacSystemFont,'Segoe UI','Helvetica Neue',Arial,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+  html,body{
+    width:100%;height:100%;overflow:hidden;
+    background:#000;
+    font-family:var(--sans);
+    color:var(--ink);
+    -webkit-font-smoothing:antialiased;
+    touch-action:none;
+    overscroll-behavior:none;
+  }
+  #magazine{
+    position:relative;
+    width:100vw;height:100vh;
+    overflow:hidden;
+    background:#000;
+  }
+  .pages{position:relative;width:100%;height:100%;}
+  .page{
+    position:absolute;
+    top:0;left:0;
+    width:100%;height:100%;
+    overflow-y:auto;
+    overflow-x:hidden;
+    -webkit-overflow-scrolling:touch;
+    transition:transform .55s cubic-bezier(.7,0,.2,1), opacity .4s ease;
+    will-change:transform,opacity;
+    display:none;
+    padding:0;
+  }
+  .page.active{display:block;z-index:2;}
+  .page.prev{display:block;transform:translateX(-100%);z-index:1;opacity:.4;}
+  .page.next{display:block;transform:translateX(100%);z-index:1;opacity:.4;}
+  .page.swipe-left{transform:translateX(-30%);opacity:.3;}
+  .page.swipe-right{transform:translateX(30%);opacity:.3;}
+
+  .page-inner{
+    min-height:100%;
+    width:100%;
+    padding:36px 28px 110px;
+    display:flex;flex-direction:column;
+  }
+  .page-cover .page-inner{
+    padding:0;
+    justify-content:space-between;
+  }
+
+  h1,h2,h3{font-family:var(--serif);line-height:1.05;}
+  .eyebrow{
+    font-family:var(--sans);
+    text-transform:uppercase;
+    letter-spacing:.22em;
+    font-weight:700;
+    font-size:13px;
+    opacity:.7;
+  }
+  .emoji-xl{font-size:96px;line-height:1;display:block;}
+  .emoji-lg{font-size:64px;line-height:1;display:inline-block;}
+
+  /* ====== Cover ====== */
+  .cover{
+    background:radial-gradient(circle at 25% 15%, #1E5A4A 0%, #0F2A2A 60%, #081A1A 100%);
+    color:#fff;
+    min-height:100%;
+    display:flex;flex-direction:column;
+    padding:48px 32px 56px;
+    position:relative;
+    overflow:hidden;
+  }
+  .cover::before{
+    content:"";
+    position:absolute;inset:0;
+    background:
+      radial-gradient(circle at 85% 90%, rgba(46,191,127,.4), transparent 40%),
+      radial-gradient(circle at 10% 80%, rgba(232,163,61,.22), transparent 45%),
+      radial-gradient(circle at 70% 30%, rgba(61,210,191,.15), transparent 50%);
+    pointer-events:none;
+  }
+  .cover-top{
+    display:flex;justify-content:space-between;align-items:flex-start;
+    font-size:13px;letter-spacing:.18em;text-transform:uppercase;
+    color:var(--accent-amber);font-weight:700;
+    position:relative;z-index:2;
+  }
+  .cover-emoji{
+    font-size:140px;line-height:1;
+    margin:24px 0 0;
+    filter:drop-shadow(0 8px 30px rgba(46,191,127,.5));
+    position:relative;z-index:2;
+  }
+  .cover-title{
+    font-family:var(--serif);
+    font-size:52px;
+    font-weight:900;
+    line-height:1.0;
+    margin:18px 0 12px;
+    color:#fff;
+    position:relative;z-index:2;
+  }
+  .cover-title em{
+    color:var(--accent-amber);
+    font-style:normal;
+  }
+  .cover-sub{
+    font-size:21px;line-height:1.35;
+    color:#E5F5EC;
+    font-weight:400;
+    max-width:92%;
+    position:relative;z-index:2;
+  }
+  .cover-authors{
+    margin-top:auto;
+    display:flex;flex-wrap:wrap;gap:10px;
+    position:relative;z-index:2;
+  }
+  .chip{
+    display:inline-flex;align-items:center;
+    background:rgba(255,255,255,.08);
+    border:1px solid rgba(255,255,255,.2);
+    color:#fff;
+    padding:8px 14px;border-radius:30px;
+    font-size:14px;font-weight:600;
+    backdrop-filter:blur(8px);
+  }
+  .cover-foot{
+    margin-top:28px;
+    display:flex;justify-content:space-between;align-items:center;
+    color:rgba(255,255,255,.6);font-size:12px;
+    text-transform:uppercase;letter-spacing:.2em;
+    position:relative;z-index:2;
+  }
+
+  /* ====== Section page (themes) ====== */
+  .page-inner.light{background:var(--paper);color:var(--ink);}
+  .page-inner.dark{background:var(--bg-deep);color:#fff;}
+  .page-inner.cream{background:var(--bg-cream);color:var(--ink);}
+  .page-inner.dark h2,.page-inner.dark h3{color:#fff;}
+
+  .head-row{
+    display:flex;align-items:center;gap:16px;
+    margin-bottom:18px;
+  }
+  .head-row .emoji-xl{font-size:78px;}
+  .head-num{
+    font-family:var(--serif);
+    font-size:72px;font-weight:900;
+    color:var(--accent-jade);
+    line-height:.8;
+  }
+  h2.section-title{
+    font-size:38px;font-weight:900;
+    margin:6px 0 4px;line-height:1.05;
+  }
+  .section-sub{
+    font-size:18px;color:#5C5145;font-weight:500;
+    margin-bottom:22px;line-height:1.35;
+  }
+  .dark .section-sub{color:#B8D8C8;}
+
+  .lead{
+    font-family:var(--serif);
+    font-size:22px;line-height:1.4;
+    margin-bottom:20px;color:var(--ink);
+    font-weight:500;
+  }
+  .dark .lead{color:#FFF1D6;}
+
+  p.body{
+    font-size:19px;line-height:1.55;
+    margin-bottom:14px;color:#2A3534;
+  }
+  .dark p.body{color:#E5F0EC;}
+
+  .pull-quote{
+    font-family:var(--serif);
+    font-size:26px;line-height:1.25;
+    font-weight:700;
+    border-left:5px solid var(--accent-jade);
+    padding:14px 0 14px 18px;
+    margin:18px 0;
+    color:var(--bg-deep);
+    background:linear-gradient(90deg, rgba(46,191,127,.12), transparent);
+  }
+  .dark .pull-quote{
+    color:var(--accent-amber);
+    border-left-color:var(--accent-amber);
+    background:linear-gradient(90deg, rgba(232,163,61,.12), transparent);
+  }
+
+  .concept-card{
+    background:#fff;
+    border:2px solid var(--bg-deep);
+    border-radius:18px;
+    padding:18px 18px 16px;
+    margin:14px 0;
+    box-shadow:6px 6px 0 var(--bg-deep);
+  }
+  .dark .concept-card{
+    background:rgba(255,255,255,.06);
+    border-color:var(--accent-amber);
+    box-shadow:6px 6px 0 rgba(232,163,61,.4);
+  }
+  .concept-card h3{
+    font-size:22px;font-weight:800;
+    margin-bottom:8px;color:var(--bg-deep);
+  }
+  .dark .concept-card h3{color:var(--accent-amber);}
+  .concept-card p{font-size:17px;line-height:1.5;color:#2A3534;}
+  .dark .concept-card p{color:#D5E8DE;}
+
+  .vs-block{
+    display:grid;grid-template-columns:1fr 1fr;gap:12px;
+    margin:16px 0;
+  }
+  .vs-side{
+    border-radius:16px;padding:16px 14px;
+    border:2px solid var(--bg-deep);
+  }
+  .vs-a{background:#D9F2E4;}
+  .vs-b{background:#FFE9D2;}
+  .vs-side h4{
+    font-family:var(--serif);
+    font-size:18px;font-weight:800;
+    margin-bottom:6px;color:var(--bg-deep);
+  }
+  .vs-side p{font-size:15px;line-height:1.4;color:#2A3534;}
+
+  .kv-list{list-style:none;margin:8px 0;}
+  .kv-list li{
+    display:flex;gap:12px;align-items:flex-start;
+    padding:10px 0;border-bottom:1px solid rgba(0,0,0,.1);
+    font-size:18px;line-height:1.45;
+  }
+  .dark .kv-list li{border-color:rgba(255,255,255,.12);color:#D5E8DE;}
+  .kv-list li .ico{font-size:28px;flex-shrink:0;line-height:1;}
+  .kv-list li b{font-weight:800;}
+
+  .tag-row{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0;}
+  .tag{
+    background:var(--bg-deep);color:#fff;
+    padding:6px 12px;border-radius:20px;
+    font-size:13px;font-weight:600;
+  }
+  .dark .tag{background:var(--accent-amber);color:var(--bg-deep);}
+
+  .closing{
+    background:linear-gradient(160deg,#0F2A2A 0%, #1E5A4A 100%);
+    color:#fff;text-align:center;
+    padding:48px 28px;
+    min-height:100%;
+    display:flex;flex-direction:column;justify-content:center;
+  }
+  .closing .big-emoji{font-size:120px;margin-bottom:20px;}
+  .closing h2{
+    font-size:42px;font-weight:900;
+    color:var(--accent-amber);
+    margin-bottom:14px;line-height:1.05;
+  }
+  .closing p{font-size:20px;line-height:1.5;color:#E5F5EC;margin-bottom:12px;}
+  .closing .sign{
+    margin-top:30px;font-size:12px;
+    letter-spacing:.2em;text-transform:uppercase;
+    color:rgba(255,255,255,.5);
+  }
+
+  /* ====== Nav UI ====== */
+  .nav-bar{
+    position:fixed;bottom:0;left:0;right:0;
+    height:72px;
+    display:flex;align-items:center;justify-content:space-between;
+    padding:0 20px env(safe-area-inset-bottom,10px);
+    background:rgba(8,26,26,.94);
+    backdrop-filter:blur(12px);
+    z-index:10;
+    border-top:1px solid rgba(255,255,255,.08);
+  }
+  .nav-btn{
+    width:48px;height:48px;border-radius:50%;
+    border:2px solid rgba(255,255,255,.3);
+    background:transparent;color:#fff;
+    font-size:22px;display:flex;align-items:center;justify-content:center;
+    cursor:pointer;flex-shrink:0;
+    transition:all .2s;
+  }
+  .nav-btn:active{background:var(--accent-jade);border-color:var(--accent-jade);}
+  .nav-btn:disabled{opacity:.25;cursor:not-allowed;}
+  .dots{display:flex;gap:8px;align-items:center;}
+  .dot{
+    width:8px;height:8px;border-radius:50%;
+    background:rgba(255,255,255,.25);
+    transition:all .3s;
+  }
+  .dot.active{
+    background:var(--accent-amber);
+    width:24px;border-radius:6px;
+  }
+  .page-num{
+    color:var(--accent-amber);
+    font-size:13px;font-weight:700;
+    letter-spacing:.12em;
+    min-width:46px;text-align:center;
+  }
+
+  .hint{
+    position:fixed;top:18px;right:18px;
+    background:rgba(46,191,127,.95);
+    color:#081A1A;padding:8px 14px;border-radius:30px;
+    font-size:12px;font-weight:700;
+    letter-spacing:.1em;text-transform:uppercase;
+    z-index:20;
+    animation:hintPulse 2.4s ease-in-out infinite;
+  }
+  @keyframes hintPulse{
+    0%,100%{transform:scale(1);opacity:.95;}
+    50%{transform:scale(1.05);opacity:1;}
+  }
+  .hint.fade{animation:hintOut .6s forwards;}
+  @keyframes hintOut{to{opacity:0;transform:translateY(-10px);}}
+
+  .masthead{
+    display:flex;justify-content:space-between;align-items:center;
+    font-size:11px;letter-spacing:.2em;text-transform:uppercase;
+    font-weight:700;color:#7A6F5C;
+    padding-bottom:14px;
+    border-bottom:2px solid var(--bg-deep);
+    margin-bottom:18px;
+  }
+  .dark .masthead{color:var(--accent-amber);border-color:var(--accent-amber);}
+
+  .amp{
+    text-align:center;
+    font-family:var(--serif);
+    font-size:42px;color:var(--accent-jade);
+    margin:6px 0;
+    letter-spacing:.3em;
+  }
+  .dark .amp{color:var(--accent-amber);}
+
+  .author-pill{
+    display:inline-flex;align-items:center;gap:8px;
+    background:var(--accent-rust);color:#fff;
+    padding:7px 14px;border-radius:30px;
+    font-size:14px;font-weight:700;
+    margin-bottom:14px;
+  }
+  .dark .author-pill{background:var(--accent-amber);color:var(--bg-deep);}
+
+  .footnote{
+    margin-top:20px;
+    font-size:14px;color:#7A6F5C;font-style:italic;
+    line-height:1.4;
+  }
+  .dark .footnote{color:#9CC2B0;}
+
+  .sis-cloud{
+    display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px;
+  }
+  .sis-chip{
+    background:var(--bg-deep);color:#fff;
+    padding:8px 14px;border-radius:24px;
+    font-size:16px;font-weight:700;
+    border:2px solid var(--bg-deep);
+  }
+  .sis-chip.alt{
+    background:transparent;color:var(--bg-deep);
+    border-color:var(--bg-deep);
+  }
+  .dark .sis-chip{background:var(--accent-amber);color:var(--bg-deep);border-color:var(--accent-amber);}
+  .dark .sis-chip.alt{background:transparent;color:var(--accent-amber);border-color:var(--accent-amber);}
+
+  .triangle{
+    display:flex;flex-direction:column;gap:8px;margin:14px 0;
+  }
+  .tri-row{
+    display:flex;align-items:flex-start;gap:12px;
+    background:#fff;border:2px solid var(--bg-deep);
+    border-radius:14px;padding:12px 14px;
+    box-shadow:4px 4px 0 var(--bg-deep);
+  }
+  .dark .tri-row{
+    background:rgba(255,255,255,.06);
+    border-color:var(--accent-amber);
+    box-shadow:4px 4px 0 rgba(232,163,61,.3);
+  }
+  .tri-row .ico{font-size:36px;line-height:1;flex-shrink:0;}
+  .tri-row h4{
+    font-family:var(--serif);font-size:18px;font-weight:800;
+    color:var(--bg-deep);margin-bottom:4px;
+  }
+  .dark .tri-row h4{color:var(--accent-amber);}
+  .tri-row p{font-size:15px;line-height:1.45;color:#2A3534;}
+  .dark .tri-row p{color:#D5E8DE;}
+</style>
+</head>
+<body>
+<div id="magazine">
+  <div class="hint" id="hint">Desliza ›</div>
+  <div class="pages" id="pages">
+
+    <!-- ====== PAGE 1 · COVER ====== -->
+    <section class="page page-cover active" data-bg="dark">
+      <div class="cover">
+        <div class="cover-top">
+          <span>Revista · Edición 02</span>
+          <span>2026</span>
+        </div>
+        <div>
+          <div class="cover-emoji">🌐</div>
+          <h1 class="cover-title">Noción de <em>Imaginario Social</em></h1>
+          <p class="cover-sub">Invención de significaciones sociales y grupales · El cemento invisible que mantiene unidas a las sociedades y la capacidad colectiva de crear nuevo sentido.</p>
+        </div>
+        <div>
+          <div class="cover-authors">
+            <span class="chip">🌀 Castoriadis</span>
+            <span class="chip">📖 Viera</span>
+            <span class="chip">📚 López Maisonnave</span>
+            <span class="chip">🔥 A.M. Fernández</span>
+          </div>
+          <div class="cover-foot">
+            <span>EJE 2 · Módulo</span>
+            <span>Desliza para leer ›</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====== PAGE 2 · INTRO / CASTORIADIS — PREMISA ====== -->
+    <section class="page" data-bg="cream">
+      <div class="page-inner cream">
+        <div class="masthead">
+          <span>Imaginario Social</span><span>01 · Apertura</span>
+        </div>
+        <div class="head-row">
+          <div class="emoji-xl">🧭</div>
+          <div>
+            <div class="eyebrow">Premisa axial</div>
+            <div class="head-num">01</div>
+          </div>
+        </div>
+        <h2 class="section-title">El hombre existe en y a través de la sociedad</h2>
+        <p class="section-sub">Y la sociedad siempre es histórica.</p>
+
+        <div class="pull-quote">"El hombre existe solo en y a través de la sociedad, y la sociedad siempre es histórica."</div>
+
+        <p class="lead">Psique y sociedad son <strong>inseparables (indisociables) e irreductibles entre sí</strong>. Ninguna se reduce a la otra: hay que pensarlas juntas, sin subsumir una en la otra.</p>
+
+        <div class="vs-block">
+          <div class="vs-side vs-a">
+            <h4>🧠 La Psique</h4>
+            <p>Imaginación radical: capacidad incesante de crear <b>ex nihilo</b> flujos de representaciones, deseos y afectos.</p>
+          </div>
+          <div class="vs-side vs-b">
+            <h4>🏛️ Lo Histórico-Social</h4>
+            <p>El magma de <b>Significaciones Imaginarias Sociales</b> que mantiene unida a una sociedad.</p>
+          </div>
+        </div>
+
+        <div class="concept-card">
+          <h3>🧬 La psique es a-funcional</h3>
+          <p>No tiene instinto animal que garantice la supervivencia. Predomina el <b>placer de representación</b> sobre el placer de órgano. La socialización la "recubre", pero siempre queda un <b>núcleo irreductible</b>: el resto creativo, o la locura.</p>
+        </div>
+
+        <p class="footnote">Cornelius Castoriadis (1986) · integrando "El campo de lo social histórico", Viera y López Maisonnave.</p>
+      </div>
+    </section>
+
+    <!-- ====== PAGE 3 · LAS SIS ====== -->
+    <section class="page" data-bg="light">
+      <div class="page-inner light">
+        <div class="masthead">
+          <span>Imaginario Social</span><span>02 · Castoriadis</span>
+        </div>
+        <div class="author-pill">🌀 Cornelius Castoriadis</div>
+        <div class="head-row">
+          <div class="emoji-xl">✨</div>
+          <div>
+            <div class="eyebrow">Capítulo 2</div>
+            <div class="head-num">02</div>
+          </div>
+        </div>
+        <h2 class="section-title">Significaciones Imaginarias Sociales</h2>
+        <p class="section-sub">El cemento invisible que mantiene unida a una sociedad.</p>
+
+        <p class="lead">¿Qué mantiene unida a una sociedad? Su <strong>institución</strong> y el <strong>magma de SIS</strong>: el "cemento invisible" que hace que cada sociedad sea lo que es.</p>
+
+        <div class="sis-cloud">
+          <span class="sis-chip"> Dios </span>
+          <span class="sis-chip alt">polis</span>
+          <span class="sis-chip">ciudadano</span>
+          <span class="sis-chip alt">dinero</span>
+          <span class="sis-chip">hombre/mujer</span>
+          <span class="sis-chip alt">mercancía</span>
+        </div>
+
+        <div class="amp">· · ·</div>
+
+        <div class="concept-card">
+          <h3>🌈 Imaginarias, no copias</h3>
+          <p>No son copias de lo real ni derivan de la razón. Son <b>invención ex nihilo</b> que hace ser a las cosas lo que son —"un real más real que lo real"—.</p>
+        </div>
+
+        <div class="concept-card">
+          <h3>👥 Sociales, compartidas</h3>
+          <p>Existen compartidas por un <b>colectivo anónimo</b>: nadie las inventó solo, todos las sostenemos sin saberlo.</p>
+        </div>
+
+        <div class="pull-quote">No es lo imaginario lacaniano (especular, "imagen de", reflejo de la caverna platónica), sino <em>capacidad imaginante</em>, condición de representabilidad.</div>
+
+        <ul class="kv-list">
+          <li><span class="ico">🪞</span><span><b>vs. Lacan:</b> lo imaginario de Castoriadis no es "imagen de" ni reflejo especular; es <b>capacidad creadora</b>.</span></li>
+          <li><span class="ico">🎭</span><span><b>vs. Ideología:</b> la ideología es racionalización explícita moderna que vela y justifica; las SIS operan en lo <b>implícito</b>.</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ====== PAGE 4 · DOS VERTIENTES + DOS DIMENSIONES ====== -->
+    <section class="page" data-bg="light">
+      <div class="page-inner light">
+        <div class="masthead">
+          <span>Imaginario Social</span><span>03 · Castoriadis</span>
+        </div>
+        <div class="head-row">
+          <div class="emoji-xl">⏳</div>
+          <div>
+            <div class="eyebrow">Capítulo 3 · Autoalteración</div>
+            <div class="head-num">03</div>
+          </div>
+        </div>
+        <h2 class="section-title">Dos vertientes en permanente autoalteración</h2>
+        <p class="section-sub">Lo instituido y lo instituyente; lo ensídico y lo magmático.</p>
+
+        <div class="vs-block">
+          <div class="vs-side vs-a">
+            <h4>🏛️ Imaginario Instituido</h4>
+            <p>Consolida lo establecido, da <b>cohesión y estabilidad</b> relativa: mitos, rituales, normas.</p>
+          </div>
+          <div class="vs-side vs-b">
+            <h4>🌱 Imaginario Instituyente</h4>
+            <p>Capacidad colectiva de crear <b>nuevos organizadores de sentido</b> (eidos), alterando la historia.</p>
+          </div>
+        </div>
+
+        <p class="body" style="font-size:17px;color:#5C5145">Ejemplos de lo instituyente: la aparición del cristianismo, el movimiento de mujeres, la democracia.</p>
+
+        <div class="amp">· · ·</div>
+
+        <h3 style="font-size:24px;margin:14px 0 10px;color:var(--bg-deep)">📐 Dos dimensiones y lógicas de toda sociedad</h3>
+
+        <div class="concept-card">
+          <h3>🧩 Dimensión Conjuntista-Identitaria (ensídica)</h3>
+          <p>Opera por <b>determinación</b> (peras/bestimmtheit): clases, elementos, relaciones y código. Ejemplo: el tiempo calendario de la física. <b>Afín a lo instituido.</b></p>
+        </div>
+
+        <div class="concept-card">
+          <h3>🌋 Dimensión Imaginaria (lógica de los magmas)</h3>
+          <p>Opera por <b>renvoi</b> (remisión / quid pro quo), lengua, indeterminación relativa —como el proceso primario freudiano; tiempo poiético creativo—.</p>
+          <p style="margin-top:8px">De un magma pueden extraerse conjuntos, pero <b>un magma nunca se reduce a conjuntos</b>. <b>Afín a lo instituyente.</b></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====== PAGE 5 · CRÍTICA + AUTONOMÍA ====== -->
+    <section class="page" data-bg="light">
+      <div class="page-inner light">
+        <div class="masthead">
+          <span>Imaginario Social</span><span>04 · Castoriadis</span>
+        </div>
+        <div class="head-row">
+          <div class="emoji-xl">⚖️</div>
+          <div>
+            <div class="eyebrow">Capítulo 4 · Crítica y política</div>
+            <div class="head-num">04</div>
+          </div>
+        </div>
+        <h2 class="section-title">Crítica al pensamiento heredado</h2>
+        <p class="section-sub">Y la alternativa: autonomía vs. heteronomía.</p>
+
+        <div class="concept-card">
+          <h3>🚫 Crítica al "pensamiento de lo Mismo"</h3>
+          <p style="margin-bottom:10px">Castoriadis critica dos reduccionismos:</p>
+          <ul class="kv-list" style="margin-top:6px">
+            <li><span class="ico">🔬</span><span><b>Fisicalismo / funcionalismo:</b> reduce lo social a necesidades biológicas fijas.</span></li>
+            <li><span class="ico">🧮</span><span><b>Logicismo / estructuralismo:</b> reduce el sentido a combinatorias binarias de signos ya dados, anulando la <b>génesis de sentido</b>.</span></li>
+          </ul>
+        </div>
+
+        <div class="amp">· · ·</div>
+
+        <div class="vs-block">
+          <div class="vs-side" style="background:#E8DDC9;border-color:var(--accent-rust)">
+            <h4 style="color:var(--accent-rust)">🔒 Heteronomía</h4>
+            <p>El <b>cierre de sentido</b> (Varela): sociedades religiosas o totalitarias. La ley viene dada <b>"desde afuera"</b> (Dios, el Estado, la tradición) y no puede cuestionarse.</p>
+          </div>
+          <div class="vs-side vs-a">
+            <h4 style="color:#1E7A4A">🔓 Autonomía</h4>
+            <p>Creación histórica (Grecia antigua / proyectos democráticos): la sociedad sabe que <b>ella misma hace sus leyes</b> y puede interrogarlas. "¿Es justa esta ley?"</p>
+          </div>
+        </div>
+
+        <div class="pull-quote">Autonomía: apertura por la cual la sociedad sabe que ella misma hace sus leyes y puede interrogarlas.</div>
+      </div>
+    </section>
+
+    <!-- ====== PAGE 6 · A.M. FERNÁNDEZ — PODER (3 instancias) ====== -->
+    <section class="page" data-bg="dark">
+      <div class="page-inner dark">
+        <div class="masthead">
+          <span>Imaginario Social</span><span>05 · Autora</span>
+        </div>
+        <div class="author-pill">🔥 A.M. Fernández · 1993</div>
+        <div class="head-row">
+          <div class="emoji-xl">⚡</div>
+          <div>
+            <div class="eyebrow" style="color:var(--accent-amber)">Capítulo 5 · El dispositivo del poder</div>
+            <div class="head-num" style="color:var(--accent-amber)">05</div>
+          </div>
+        </div>
+        <h2 class="section-title">De lo imaginario social a lo imaginario grupal</h2>
+        <p class="section-sub" style="color:#B8D8C8">El poder funciona articulando tres instancias (siguiendo a Enrique Marí).</p>
+
+        <div class="triangle">
+          <div class="tri-row">
+            <div class="ico">👊</div>
+            <div>
+              <h4>1. Fuerza o violencia</h4>
+              <p>Actos que producen poder.</p>
+            </div>
+          </div>
+          <div class="tri-row">
+            <div class="ico">📜</div>
+            <div>
+              <h4>2. Discurso del orden</h4>
+              <p>Espacio racional, jurídico y moral que <b>legitima</b>.</p>
+            </div>
+          </div>
+          <div class="tri-row">
+            <div class="ico">🎭</div>
+            <div>
+              <h4>3. Imaginario social</h4>
+              <p>Mitos, emblemas y rituales que <b>interpelan emociones y pasiones</b> para que "los deseos se anuden al poder" <em>aun cuando la fuerza ya no está presente</em>.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="pull-quote">El poder no es solo fuerza ni solo razón: anuda los deseos al poder mediante mitos, emblemas y rituales.</div>
+      </div>
+    </section>
+
+    <!-- ====== PAGE 7 · CÓMO OPERAN LOS MITOS SOCIALES ====== -->
+    <section class="page" data-bg="light">
+      <div class="page-inner light">
+        <div class="masthead">
+          <span>Imaginario Social</span><span>06 · A.M. Fernández</span>
+        </div>
+        <div class="author-pill" style="background:var(--accent-plum)">🔥 A.M. Fernández · 1993</div>
+        <div class="head-row">
+          <div class="emoji-xl">🎭</div>
+          <div>
+            <div class="eyebrow">Capítulo 6 · Mitos sociales</div>
+            <div class="head-num" style="color:var(--accent-plum)">06</div>
+          </div>
+        </div>
+        <h2 class="section-title">Cómo operan los mitos sociales</h2>
+        <p class="section-sub">Su violencia simbólica y su eficacia.</p>
+
+        <ul class="kv-list">
+          <li><span class="ico">🔁</span><span><b>Repetición insistente</b> desde múltiples focos reticulares: escuela, medios, leyes, ciencia.</span></li>
+          <li><span class="ico">🧱</span><span><b>Enunciados molares totalizadores y esencialistas:</b> homogeneizan y borran diferencias.</span></li>
+          <li><span class="ico">🌱</span><span><b>Naturalización y atemporalidad:</b> borran su origen histórico; invisibilizan desigualdades biopolíticas.</span></li>
+          <li><span class="ico">🔀</span><span><b>Deslizamientos de sentido</b> (ej. mujer = madre).</span></li>
+          <li><span class="ico">🚪</span><span><b>Exaltaciones y negaciones articuladas:</b> lo no nombrado queda invisibilizado.</span></li>
+        </ul>
+
+        <div class="amp">· · ·</div>
+
+        <h3 style="font-size:24px;margin:14px 0 10px;color:var(--bg-deep)">👥 Imaginario Grupal y Dimensión Ilusional</h3>
+
+        <div class="concept-card">
+          <h3>🪄 Un agrupamiento deviene grupo…</h3>
+          <p>…cuando <b>inventa sus propias significaciones imaginarias</b>: mitos de origen, ilusiones, utopías.</p>
+        </div>
+
+        <div class="vs-block">
+          <div class="vs-side" style="background:#E8DDC9;border-color:var(--accent-rust)">
+            <h4 style="color:var(--accent-rust)">🌫️ Ficción / engaño</h4>
+            <p>(Anzieu) — la ilusión como pantalla que cubre lo insoportable.</p>
+          </div>
+          <div class="vs-side vs-a">
+            <h4 style="color:#1E7A4A">✨ Creencia / utopía</h4>
+            <p>Deseo <b>no anudado al poder</b>: actualidad radical que abre futuro.</p>
+          </div>
+        </div>
+
+        <div class="pull-quote">La ilusión tiene dos caras: ficción/engaño (Anzieu) y creencia/utopía (deseo no anudado al poder).</div>
+      </div>
+    </section>
+
+    <!-- ====== PAGE 8 · CRÍTICA A MANNONI + TRANSVERSALIDAD ====== -->
+    <section class="page" data-bg="light">
+      <div class="page-inner light">
+        <div class="masthead">
+          <span>Imaginario Social</span><span>07 · A.M. Fernández</span>
+        </div>
+        <div class="author-pill" style="background:var(--accent-rust)">🔥 A.M. Fernández · 1993</div>
+        <div class="head-row">
+          <div class="emoji-xl">🕸️</div>
+          <div>
+            <div class="eyebrow">Capítulo 7 · Crítica y cierre</div>
+            <div class="head-num" style="color:var(--accent-rust)">07</div>
+          </div>
+        </div>
+        <h2 class="section-title">Crítica a Mannoni · Poder y consenso en los grupos</h2>
+        <p class="section-sub">Diferenciar subjetivación de psicologización; ampliar la transversalidad.</p>
+
+        <div class="concept-card">
+          <h3>🔍 Crítica a Mannoni</h3>
+          <p>El psicoanálisis (fetichismo / renegación del falo materno) explica las <b>condiciones estructurales</b> para crear creencias que desmientan lo insoportable. <b>Pero no es "el origen"</b> de las creencias colectivas.</p>
+          <p style="margin-top:10px"><b>Larriera:</b> hay que diferenciar <b>subjetivación</b> de <b>psicologización</b>. No toda creencia grupal se explica por el Edipo individual.</p>
+        </div>
+
+        <div class="amp">· · ·</div>
+
+        <div class="concept-card">
+          <h3>🤝 Poder y consenso en los grupos</h3>
+          <p>Rescatar la <b>diversidad sin olvidar cómo se construye lo común</b>.</p>
+          <ul class="kv-list" style="margin-top:8px">
+            <li><span class="ico">🏷️</span><span><b>Bourdieu:</b> el poder de <b>nominar</b> y de <b>hacer grupos</b>.</span></li>
+            <li><span class="ico">↔️</span><span><b>Guattari:</b> ampliar el <b>coeficiente de transversalidad</b> para distinguir consensos legítimos de la autonomización/fetichización del código.</span></li>
+            <li><span class="ico">🪤</span><span><b>Baudrillard, De Brasi:</b> la fetichización del código es típica de <b>grupos cerrados o "ghettos"</b> que expulsan disensos.</span></li>
+          </ul>
+        </div>
+
+        <div class="pull-quote">Ampliar el coeficiente de transversalidad: distinguir consensos legítimos de la fetichización del código que expulsa el disenso.</div>
+      </div>
+    </section>
+
+    <!-- ====== PAGE 9 · CIERRE ====== -->
+    <section class="page" data-bg="dark">
+      <div class="closing">
+        <div class="big-emoji">🌐</div>
+        <h2>El cemento invisible</h2>
+        <p style="font-size:22px;color:var(--accent-amber);font-family:var(--serif);font-weight:700;margin-bottom:20px">Las sociedades se mantienen unidas por significaciones que ellas mismas inventan —y pueden re-inventar.</p>
+        <p>🌀 <b>Castoriadis:</b> imaginación radical + magma de SIS; autonomía como apertura.</p>
+        <p>🎭 <b>Mitos sociales:</b> repiten, naturalizan, deslizan sentido, invisibilizan.</p>
+        <p>👥 <b>Imaginario grupal:</b> la ilusión como ficción y como utopía.</p>
+        <p>↔️ <b>Transversalidad:</b> lo común sin fetichizar el código.</p>
+        <div style="margin-top:28px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center">
+          <span class="chip">🌀 Castoriadis</span>
+          <span class="chip">📖 Viera</span>
+          <span class="chip">📚 López Maisonnave</span>
+          <span class="chip">🔥 A.M. Fernández</span>
+        </div>
+        <div class="sign">EJE 2 · Fin del módulo</div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- ====== Navigation bar ====== -->
+  <div class="nav-bar">
+    <button class="nav-btn" id="prevBtn" aria-label="Anterior">‹</button>
+    <div class="dots" id="dots"></div>
+    <span class="page-num" id="pageNum">01/09</span>
+    <button class="nav-btn" id="nextBtn" aria-label="Siguiente">›</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  const pages = Array.from(document.querySelectorAll('.page'));
+  const dotsBox = document.getElementById('dots');
+  const pageNum = document.getElementById('pageNum');
+  const prevBtn = document.getElementById('prevBtn');
+  const nextBtn = document.getElementById('nextBtn');
+  const hint = document.getElementById('hint');
+  let current = 0;
+  const total = pages.length;
+
+  pages.forEach((_,i)=>{
+    const d = document.createElement('div');
+    d.className = 'dot' + (i===0?' active':'');
+    d.addEventListener('click',()=>goTo(i));
+    dotsBox.appendChild(d);
+  });
+  const dots = Array.from(dotsBox.children);
+
+  function update(){
+    pages.forEach((p,i)=>{
+      p.classList.remove('active','prev','next','swipe-left','swipe-right');
+      if(i===current) p.classList.add('active');
+      else if(i<current) p.classList.add('prev');
+      else p.classList.add('next');
+      if(i===current) p.scrollTop = 0;
+    });
+    dots.forEach((d,i)=>d.classList.toggle('active', i===current));
+    pageNum.textContent = String(current+1).padStart(2,'0') + '/' + String(total).padStart(2,'0');
+    prevBtn.disabled = current===0;
+    nextBtn.disabled = current===total-1;
+  }
+
+  function goTo(i){
+    i = Math.max(0, Math.min(total-1, i));
+    if(i===current) return;
+    current = i;
+    update();
+    dismissHint();
+  }
+  function next(){ goTo(current+1); }
+  function prev(){ goTo(current-1); }
+
+  prevBtn.addEventListener('click', prev);
+  nextBtn.addEventListener('click', next);
+
+  document.addEventListener('keydown',(e)=>{
+    if(e.key==='ArrowRight') next();
+    if(e.key==='ArrowLeft') prev();
+  });
+
+  let startX=0, startY=0, dx=0, dy=0, dragging=false;
+  const active = ()=>pages[current];
+
+  pages.forEach(p=>{
+    p.addEventListener('touchstart',(e)=>{
+      startX = e.touches[0].clientX;
+      startY = e.touches[0].clientY;
+      dx=0; dy=0; dragging=true;
+    },{passive:true});
+
+    p.addEventListener('touchmove',(e)=>{
+      if(!dragging) return;
+      dx = e.touches[0].clientX - startX;
+      dy = e.touches[0].clientY - startY;
+      if(Math.abs(dy) > Math.abs(dx)*1.3) return;
+      const a = active();
+      if(dx<0 && current<total-1){
+        a.classList.add('swipe-left');
+        const n = pages[current+1];
+        n.classList.remove('prev','next');
+        n.style.transform = 'translateX('+(100+dx*0.5)+'%)';
+        n.style.opacity = String(1+dx/400);
+      } else if(dx>0 && current>0){
+        a.classList.add('swipe-right');
+        const pv = pages[current-1];
+        pv.classList.remove('prev','next');
+        pv.style.transform = 'translateX('+(-100+dx*0.5)+'%)';
+        pv.style.opacity = String(1-dx/400);
+      }
+    },{passive:true});
+
+    p.addEventListener('touchend',(e)=>{
+      if(!dragging) return;
+      dragging=false;
+      const a = active();
+      const threshold = window.innerWidth*0.18;
+      pages.forEach((pp,i)=>{
+        if(i!==current){ pp.style.transform=''; pp.style.opacity=''; }
+      });
+      a.classList.remove('swipe-left','swipe-right');
+      if(Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > threshold){
+        if(dx<0 && current<total-1) next();
+        else if(dx>0 && current>0) prev();
+      }
+      dx=dy=0;
+    },{passive:true});
+  });
+
+  let mDown=false, mStartX=0, mDx=0;
+  document.addEventListener('mousedown',(e)=>{
+    if(e.target.closest('.nav-bar')) return;
+    mDown=true; mStartX=e.clientX; mDx=0;
+  });
+  document.addEventListener('mousemove',(e)=>{
+    if(!mDown) return;
+    mDx = e.clientX - mStartX;
+  });
+  document.addEventListener('mouseup',()=>{
+    if(!mDown) return;
+    mDown=false;
+    const threshold = window.innerWidth*0.15;
+    if(mDx < -threshold) next();
+    else if(mDx > threshold) prev();
+    mDx=0;
+  });
+
+  function dismissHint(){
+    if(hint && !hint.classList.contains('fade')){
+      hint.classList.add('fade');
+      setTimeout(()=>{ if(hint) hint.style.display='none'; }, 700);
+    }
+  }
+  setTimeout(dismissHint, 4000);
+
+  update();
+})();
+</script>
+</body>
+</html>
