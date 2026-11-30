@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dispositivos sociales — Psicología de los Grupos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --h:232;--l:.50;--c:.11;
+  --acento:oklch(var(--l) var(--c) var(--h));
+  --tinta:oklch(.26 .02 60);
+  --fondo:oklch(.88 .022 82);--mesa:oklch(.35 .03 60);
+  --p1:oklch(.978 .013 92);--p2:oklch(.958 .019 88);--p3:oklch(.94 .026 84);
+  --ruido:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .35 0 0 0 0 .27 0 0 0 0 .2 0 0 0 .6 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  --serif:"EB Garamond",Garamond,"Cormorant Garamond",Georgia,serif;
+  --mano:Caveat,"Segoe Print","Bradley Hand",cursive;
+  --lx:0;--ly:0;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root[data-acento=bordo]{--h:12;--l:.38;--c:.13}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--fondo:oklch(.30 .02 60);--mesa:oklch(.85 .02 85)}}
+:root[data-theme="dark"]{--fondo:oklch(.30 .02 60);--mesa:oklch(.85 .02 85)}
+*{box-sizing:border-box}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{height:100%;margin:0;display:flex;flex-direction:column;background:var(--fondo);color:var(--tinta);font-family:var(--serif);overflow:hidden}
+body::before{content:"";position:fixed;inset:0;background:var(--ruido);opacity:.09;mix-blend-mode:multiply;pointer-events:none}
+.stage{flex:1;min-height:0;display:grid;place-items:center;perspective:1800px;padding:12px;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.book{position:relative;width:min(100%,520px);height:100%;max-height:860px;transform-style:preserve-3d;transition:transform .25s ease-out}
+@media (hover:hover) and (prefers-reduced-motion:no-preference){.book{transform:rotateX(calc(var(--ly)*-2.5deg)) rotateY(calc(var(--lx)*3.5deg))}}
+.leaf{position:absolute;inset:0;background:var(--p1);border-radius:3px 10px 10px 3px;transform-origin:left center;
+  transform:rotateY(calc(var(--p,0)*-105deg));opacity:calc(1.4 - var(--p,0)*1.4);
+  transition:transform .8s cubic-bezier(.3,.7,.2,1),opacity .8s;
+  box-shadow:calc(var(--lx)*-7px) calc(var(--ly)*-7px + 6px) 22px -6px oklch(.3 .06 var(--h)/.30),0 1px 2px oklch(.3 .05 var(--h)/.25);
+  overflow:hidden;display:flex;flex-direction:column}
+.drag .leaf{transition:none}
+.leaf:nth-child(even){background:var(--p2)}.leaf:first-child{background:var(--p3)}
+.leaf::before,.leaf::after{content:"";position:absolute;inset:0;pointer-events:none}
+.leaf::before{background:radial-gradient(55% 40% at var(--mx,30%) var(--my,12%),oklch(1 0 0/.5),transparent 70%),linear-gradient(90deg,oklch(.3 .03 60/.14),transparent 5%)}
+.leaf::after{background:var(--ruido);opacity:.08;mix-blend-mode:multiply}
+.sh{position:absolute;inset:0;background:linear-gradient(90deg,oklch(.2 .03 60/.5),transparent 70%);opacity:calc(var(--p,0)*.7);pointer-events:none;z-index:3}
+.in{position:relative;z-index:1;flex:1;overflow-y:auto;padding:clamp(1.4rem,6vw,2.4rem) clamp(1.5rem,7vw,2.6rem) .5rem;display:flex;flex-direction:column;gap:1.1rem}
+.cab{font-style:italic;font-size:1.05rem;opacity:.7;display:flex;justify-content:space-between}
+.fol{position:relative;z-index:1;text-align:center;font-style:italic;font-size:1.05rem;opacity:.65;padding:.2rem 0 .9rem}
+h1,h2{font-weight:500;letter-spacing:-.015em;line-height:1.02;margin:0;text-wrap:balance}
+h1{font-size:clamp(3rem,15vw,4.6rem)}
+h2{font-size:clamp(2.2rem,10.5vw,3.3rem)}
+p{margin:0;font-size:clamp(1.25rem,5.4vw,1.5rem);line-height:1.55;hyphens:auto}
+.sub{font-style:italic;font-size:clamp(1.2rem,5vw,1.4rem);line-height:1.4}
+.cap::first-letter{float:left;font-size:4.4em;line-height:.8;padding:.07em .1em 0 0;color:var(--acento);font-weight:500}
+.nota{font-family:var(--mano);font-weight:600;font-size:clamp(1.8rem,7.6vw,2.25rem);line-height:1.15;color:var(--acento);transform:rotate(-1.4deg);margin:.3rem 0}
+.nota.r{transform:rotate(1.2deg)}
+.num{font-family:var(--mano);font-weight:600;font-size:clamp(5rem,26vw,7.5rem);line-height:.75;color:var(--acento);transform:rotate(-4deg);display:block}
+.mk{background:linear-gradient(transparent 55%,color-mix(in oklch,var(--acento) 26%,transparent) 55% 92%,transparent 92%);padding:0 .12em;margin:0 -.12em}
+.ind{display:flex;flex-direction:column;gap:.1rem;margin-top:auto}
+.ind button{all:unset;cursor:pointer;display:flex;justify-content:space-between;align-items:baseline;gap:1rem;min-height:44px;font-size:clamp(1.3rem,5.6vw,1.55rem);border-bottom:1px solid color-mix(in oklch,var(--tinta) 18%,transparent)}
+.ind button:focus-visible,.bar button:focus-visible{outline:2px solid var(--acento);outline-offset:2px}
+.ind i{font-size:1.05rem;opacity:.65}
+.bar{display:flex;align-items:center;justify-content:center;gap:10px;padding:2px 12px 14px;color:var(--mesa);position:relative;z-index:2}
+.bar button{all:unset;cursor:pointer;width:48px;height:48px;display:grid;place-items:center;font-size:2.2rem;line-height:1;border-radius:50%}
+.bar button:disabled{opacity:.25;cursor:default}
+.bar .sw{width:44px;height:44px}
+.bar .sw::before{content:"";width:22px;height:22px;border-radius:50%;background:var(--c1);box-shadow:0 0 0 2px var(--fondo),0 0 0 3.5px transparent}
+.bar .sw[aria-pressed=true]::before{box-shadow:0 0 0 2px var(--fondo),0 0 0 4px var(--c1)}
+#cnt{font-style:italic;font-size:1.15rem;min-width:4.5rem;text-align:center}
+@media (prefers-reduced-motion:reduce){.leaf,.book{transition:none}}
+</style>
+</head>
+<body>
+<div class="stage" id="st"><div class="book" id="bk">
+
+<section class="leaf"><div class="sh"></div><div class="in">
+  <div class="cab"><span>Psicología de los Grupos</span><span>Módulo Temático 1</span></div>
+  <h1>Dispositivos sociales</h1>
+  <p class="sub">Eje 5. Luis García Fanlo (2011), Buzzella, A. M. Fernández.</p>
+  <p class="nota">En los exámenes suelen pedir definir <span class="mk">Dispositivo</span> diferenciándolo de «institución» o «técnica».</p>
+  <p class="sub">Según García Fanlo, tenés que articular las tres lecturas:</p>
+  <div class="ind">
+    <button data-go="1">Michel Foucault <i>1977</i></button>
+    <button data-go="4">Gilles Deleuze <i>1990</i></button>
+    <button data-go="5">Giorgio Agamben <i>2006</i></button>
+    <button data-go="6">Cierre ético-político <i>de la cátedra</i></button>
+  </div>
+</div><div class="fol">1</div></section>
+
+<section class="leaf"><div class="sh"></div><div class="in">
+  <div class="cab"><span>Michel Foucault (1977)</span><span>tiene 3 niveles</span></div>
+  <span class="num">1</span>
+  <h2>Una red entre elementos heterogéneos</h2>
+  <p class="cap">Lo dicho y lo no-dicho: discursos, leyes, arquitectura, instituciones, enunciados científicos y morales.</p>
+</div><div class="fol">2</div></section>
+
+<section class="leaf"><div class="sh"></div><div class="in">
+  <div class="cab"><span>Michel Foucault (1977)</span><span>tiene 3 niveles</span></div>
+  <span class="num">2</span>
+  <h2>La naturaleza del vínculo en esa red</h2>
+  <p>Eso es lo que define al dispositivo. No es sinónimo de institución ni solo de panóptico.</p>
+  <p class="nota r">ej. la pericia médico-legal <span class="mk">vampiriza</span> y conecta la institución psiquiátrica y la judicial.</p>
+</div><div class="fol">3</div></section>
+
+<section class="leaf"><div class="sh"></div><div class="in">
+  <div class="cab"><span>Michel Foucault (1977)</span><span>tiene 3 niveles</span></div>
+  <span class="num">3</span>
+  <h2>Una formación estratégica</h2>
+  <p>Responde a una urgencia histórica.</p>
+  <p class="nota"><span class="mk">Importante:</span> resuelve la dicotomía discurso/práctica y produce sujetos sujetados a efectos de saber-poder, orientando prácticas sin ser un autómata rígido.</p>
+</div><div class="fol">4</div></section>
+
+<section class="leaf"><div class="sh"></div><div class="in">
+  <div class="cab"><span>Gilles Deleuze (1990)</span></div>
+  <h2>Una máquina para hacer ver y hacer hablar</h2>
+  <p class="cap">Está acoplada a regímenes históricos de visibilidad y enunciación. Se compone de líneas de fuerza de poder, saber y subjetividad.</p>
+  <p class="nota r">«somos el dispositivo»</p>
+</div><div class="fol">5</div></section>
+
+<section class="leaf"><div class="sh"></div><div class="in">
+  <div class="cab"><span>Giorgio Agamben (2006)</span></div>
+  <h2>Todo lo que captura, orienta y modela conductas</h2>
+  <p class="cap">Lo vincula a la positividad hegeliana: prisiones, celulares, lapicera, lenguaje.</p>
+  <p>Introduce un tercer elemento: <span class="mk">el cuerpo a cuerpo entre el individuo y los dispositivos</span>.</p>
+  <p class="nota">Advierte: los dispositivos actuales producen desubjetivación, sujeción sin constituir un sujeto político real.</p>
+</div><div class="fol">6</div></section>
+
+<section class="leaf"><div class="sh"></div><div class="in">
+  <div class="cab"><span>Cierre ético-político</span><span>Buzzella y Fernández</span></div>
+  <h2>El grupo como dis-positivo</h2>
+  <p class="cap">Frente al contacteo, la desubjetivación y la soledad neoliberal, estar a disposición y alojar lo inesperado busca acuerparnos (Hupert &amp; Ingrassia), tejer lo común y habilitar procesos de singularización.</p>
+  <p class="nota r">«el dispositivo dispone, ni predice ni previene»</p>
+</div><div class="fol">7</div></section>
+
+</div></div>
+
+<nav class="bar" aria-label="Páginas y color">
+  <button class="sw" data-a="celeste" aria-label="Acento celeste" aria-pressed="true" style="--c1:oklch(.62 .11 232)"></button>
+  <button id="pv" aria-label="Página anterior">‹</button>
+  <span id="cnt" aria-live="polite"></span>
+  <button id="nx" aria-label="Página siguiente">›</button>
+  <button class="sw" data-a="bordo" aria-label="Acento bordó" aria-pressed="false" style="--c1:oklch(.38 .13 12)"></button>
+</nav>
+
+<script>
+const st=document.getElementById('st'),bk=document.getElementById('bk'),L=[...bk.children],N=L.length,
+  cnt=document.getElementById('cnt'),pv=document.getElementById('pv'),nx=document.getElementById('nx');
+let i=0,dragging=false,dir=0,x0=0,y0=0,cur=0;
+function render(){
+  L.forEach((l,k)=>{l.style.setProperty('--p',k<i?1:0);l.style.zIndex=N-k;l.inert=k!==i;l.setAttribute('aria-hidden',k!==i)});
+  cnt.textContent=(i+1)+' de '+N;pv.disabled=i===0;nx.disabled=i===N-1;
+  L[i].querySelector('.in').scrollTop=0;
+}
+const go=n=>{i=Math.max(0,Math.min(N-1,n));render()};
+pv.onclick=()=>go(i-1);nx.onclick=()=>go(i+1);
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(i+1);if(e.key==='ArrowLeft')go(i-1)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(+b.dataset.go)});
+document.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{
+  document.documentElement.dataset.acento=b.dataset.a;
+  document.querySelectorAll('[data-a]').forEach(o=>o.setAttribute('aria-pressed',o===b));
+});
+function luz(e){
+  if(e.pointerType!=='mouse')return;
+  const r=bk.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height,s=st.style;
+  s.setProperty('--mx',x*100+'%');s.setProperty('--my',y*100+'%');
+  document.documentElement.style.setProperty('--lx',Math.max(-1,Math.min(1,(x-.5)*2)));
+  document.documentElement.style.setProperty('--ly',Math.max(-1,Math.min(1,(y-.5)*2)));
+}
+st.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;dragging=true;dir=0;x0=e.clientX;y0=e.clientY});
+st.addEventListener('pointermove',e=>{
+  luz(e);if(!dragging)return;
+  const dx=e.clientX-x0,dy=e.clientY-y0,w=bk.offsetWidth;
+  if(!dir){
+    if(Math.abs(dx)<10||Math.abs(dx)<Math.abs(dy))return;
+    dir=dx<0?1:-1;
+    if((dir>0&&i===N-1)||(dir<0&&i===0)){dragging=false;dir=0;return}
+    st.setPointerCapture(e.pointerId);st.classList.add('drag');
+  }
+  cur=dir>0?-dx/w:1+dx/w;cur=Math.max(0,Math.min(1,cur));
+  L[dir>0?i:i-1].style.setProperty('--p',cur);
+});
+function fin(){
+  if(!dragging)return;dragging=false;st.classList.remove('drag');
+  if(dir>0&&cur>.3)i++;else if(dir<0&&cur<.7)i--;
+  dir=0;render();
+}
+st.addEventListener('pointerup',fin);st.addEventListener('pointercancel',fin);
+render();
+</script>
+</body>
+</html>
