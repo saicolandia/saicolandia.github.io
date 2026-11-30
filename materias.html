@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Materias</title>
+  <style>
+    :root {
+      --bg: #f7f7f8;
+      --bar-bg: #ffffff;
+      --control-bg: #f3f4f6;
+      --control-hover: #e5e7eb;
+      --text: #111827;
+      --text-muted: #6b7280;
+      --border: #e5e7eb;
+      --border-focus: #111827;
+      --shadow: 0 -4px 20px rgba(0, 0, 0, 0.04);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0b0c0e;
+        --bar-bg: #141619;
+        --control-bg: #1f2228;
+        --control-hover: #2a2e36;
+        --text: #f3f4f6;
+        --text-muted: #9ca3af;
+        --border: #23262b;
+        --border-focus: #525866;
+        --shadow: 0 -4px 20px rgba(0, 0, 0, 0.3);
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+    }
+
+    .layout {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      height: 100dvh;
+    }
+
+    /* Área principal superior (iframe) */
+    .viewer {
+      flex: 1;
+      width: 100%;
+      position: relative;
+      overflow: hidden;
+    }
+
+    iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: block;
+      background-color: #ffffff; /* Asegura legibilidad si las subpáginas no tienen fondo definido */
+    }
+
+    /* Barra inferior minimalista */
+    .bottom-bar {
+      background-color: var(--bar-bg);
+      border-top: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      padding: 0.75rem 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      z-index: 10;
+    }
+
+    .btn-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      height: 44px;
+      padding: 0 0.9rem;
+      background-color: var(--control-bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 500;
+      transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+      flex-shrink: 0;
+    }
+
+    .btn-icon:hover {
+      background-color: var(--control-hover);
+      border-color: var(--border-focus);
+    }
+
+    .btn-icon:active {
+      transform: scale(0.97);
+    }
+
+    .btn-icon .emoji {
+      font-size: 1.25rem;
+      line-height: 1;
+    }
+
+    /* Contenedor del desplegable */
+    .select-wrapper {
+      position: relative;
+      flex: 1;
+      max-width: 520px;
+      margin: 0 auto;
+    }
+
+    select {
+      width: 100%;
+      height: 44px;
+      appearance: none;
+      -webkit-appearance: none;
+      background-color: var(--control-bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0 2.75rem 0 1rem;
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+      text-overflow: ellipsis;
+    }
+
+    select:hover {
+      background-color: var(--control-hover);
+    }
+
+    select:focus {
+      outline: none;
+      border-color: var(--border-focus);
+    }
+
+    /* Flecha personalizada del desplegable */
+    .select-arrow {
+      position: absolute;
+      right: 1rem;
+      top: 50%;
+      transform: translateY(-50%);
+      pointer-events: none;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+    }
+
+    @media (max-width: 600px) {
+      .bottom-bar {
+        padding: 0.65rem 0.75rem;
+        gap: 0.5rem;
+      }
+
+      .btn-label {
+        display: none;
+      }
+
+      .btn-icon {
+        width: 44px;
+        padding: 0;
+      }
+
+      select {
+        font-size: 0.875rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <main class="viewer">
+      <iframe id="materia-frame" title="Contenido de la materia"></iframe>
+    </main>
+
+    <footer class="bottom-bar">
+      <a href="index.html" class="btn-icon" title="Volver al Dashboard" aria-label="Volver al Dashboard">
+        <span class="emoji" aria-hidden="true">🏠</span>
+        <span class="btn-label">Inicio</span>
+      </a>
+
+      <div class="select-wrapper">
+        <select id="materia-select" aria-label="Seleccionar materia">
+          <option value="3ro/ddp/">🧠 Desarrollos del psicoanálisis</option>
+          <option value="3ro/idep1/">📝 Instrumentos de exploración psicológica I</option>
+          <option value="3ro/idep2/">📊 Instrumentos de exploración psicológica II</option>
+          <option value="3ro/pdlg/">👥 Psicología de los grupos</option>
+        </select>
+        <span class="select-arrow" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="6 9 12 15 18 9"></polyline>
+          </svg>
+        </span>
+      </div>
+
+      <a id="external-link" href="3ro/ddp/" target="_blank" rel="noopener noreferrer" class="btn-icon" title="Abrir materia en pestaña nueva" aria-label="Abrir materia en pestaña nueva">
+        <span class="emoji" aria-hidden="true">↗️</span>
+      </a>
+    </footer>
+  </div>
+
+  <script>
+    const select = document.getElementById('materia-select');
+    const frame = document.getElementById('materia-frame');
+    const externalLink = document.getElementById('external-link');
+    const STORAGE_KEY = 'dashboard_materia_actual';
+
+    function cargarMateria(url) {
+      frame.src = url;
+      externalLink.href = url;
+      localStorage.setItem(STORAGE_KEY, url);
+    }
+
+    // Al iniciar, restaura la última materia vista si existe en la lista
+    const guardada = localStorage.getItem(STORAGE_KEY);
+    const opcionesValidas = Array.from(select.options).map(opt => opt.value);
+
+    if (guardada && opcionesValidas.includes(guardada)) {
+      select.value = guardada;
+    }
+
+    cargarMateria(select.value);
+
+    // Cambia la vista cuando se elige otra materia del desplegable
+    select.addEventListener('change', (e) => {
+      cargarMateria(e.target.value);
+    });
+  </script>
+</body>
+</html>
